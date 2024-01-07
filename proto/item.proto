@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package warehouse;
+
+option go_package = "github.com/nawafswe/warehouse-service/proto";
+
+import "google/protobuf/empty.proto";
+
+message Item {
+    int64 id = 1;
+    string sku =2;
+    int64 quantity = 3;
+    double price = 4;
+}
+message ItemId{
+    int64 id = 1;
+}
+message ItemList{
+repeated Item itmes = 1;
+}
+
+
+service ItemInventoryService{
+rpc List(google.protobuf.Empty) returns (ItemList);
+rpc Create (Item) returns (Item);
+rpc Update(Item) returns(Item);
+rpc Delete(Item) returns (google.protobuf.Empty);
+rpc Get(ItemId) returns (Item);
+}
