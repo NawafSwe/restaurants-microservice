@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"os"
+	"strconv"
 
 	"github.com/joho/godotenv"
 	"github.com/nawafswe/warehouse-service/internal/db"
@@ -16,25 +17,27 @@ import (
 	"google.golang.org/grpc/credentials"
 )
 
-var port = flag.Int("port", 90002, "grpc connection port")
+var port = flag.Int("port", 9003, "grpc connection port")
 
 func main() {
-
 	if err := godotenv.Load(".env"); err != nil {
 		log.Fatalf("failed to load .env file\n")
-	}
-
-	cred, err := credentials.NewServerTLSFromFile(os.Getenv("SERVER_CRT"), os.Getenv("SERVER_PEM"))
-
-	if err != nil {
-		log.Fatalf("failed to obtain server credentials\n")
 	}
 
 	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", *port))
 	if err != nil {
 		log.Fatalf("failed to listen for addr: %v, err: %v\n", port, err)
 	}
-	srvOpts := []grpc.ServerOption{grpc.Creds(cred)}
+
+	isTLSEnabled, _ := strconv.ParseBool(os.Getenv("TLS_ENABLED"))
+	srvOpts := []grpc.ServerOption{}
+	if isTLSEnabled {
+		cred, err := credentials.NewServerTLSFromFile(os.Getenv("SERVER_CRT"), os.Getenv("SERVER_PEM"))
+		if err != nil {
+			log.Fatalf("failed to obtain server credentials\n")
+		}
+		srvOpts = append(srvOpts, grpc.Creds(cred))
+	}
 	s := grpc.NewServer(srvOpts...)
 
 	dbConn, err := db.InitDB()
@@ -46,7 +49,7 @@ func main() {
 	itemsRepo := repo.New(dbConn)
 	itemsUseCase := usecase.New(itemsRepo)
 	itemsGrpc.New(s, itemsUseCase)
-
+	log.Printf("server is up and running at: %v\n", *port)
 	if err := s.Serve(lis); err != nil {
 		log.Fatalf("failed to start a grpc server, err: %v\n", err)
 	}
