@@ -5,10 +5,13 @@ go 1.21.1
 require (
 	google.golang.org/grpc v1.60.1
 	google.golang.org/protobuf v1.31.0
+	gorm.io/gorm v1.25.5
 )
 
 require (
 	github.com/golang/protobuf v1.5.3 // indirect
+	github.com/jinzhu/inflection v1.0.0 // indirect
+	github.com/jinzhu/now v1.1.5 // indirect
 	golang.org/x/net v0.16.0 // indirect
 	golang.org/x/sys v0.13.0 // indirect
 	golang.org/x/text v0.13.0 // indirect
