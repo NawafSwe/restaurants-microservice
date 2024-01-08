@@ -36,4 +36,4 @@ Godeps/
 vendor/
 
 ssl
-./client
+client
