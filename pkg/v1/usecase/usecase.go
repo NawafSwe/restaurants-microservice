@@ -1,0 +1,24 @@
+package usecase
+
+import (
+	"github.com/nawafswe/warehouse-service/internal/models"
+	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
+)
+
+type UseCase struct {
+	repo interfaces.ItemsRepo
+}
+
+func New(r interfaces.ItemsRepo) interfaces.ItemsUseCase {
+	return &UseCase{repo: r}
+}
+
+func (u *UseCase) ReserveItemStock(itemId int64, quantity int32) (bool, error) {
+	return true, nil
+}
+func (u *UseCase) ListItems() ([]models.Item, error) {
+	return []models.Item{}, nil
+}
+func (u *UseCase) ReleaseItemStock(itemId int64, quantity int32) (bool, error) {
+	return true, nil
+}
