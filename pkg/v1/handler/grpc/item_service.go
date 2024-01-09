@@ -44,7 +44,12 @@ func (s *ItemServer) Create(ctx context.Context, in *pb.Item) (*pb.Item, error) 
 	return getItemFromItemModel(item), nil
 }
 func (s *ItemServer) Update(ctx context.Context, in *pb.Item) (*pb.Item, error) {
-	return in, nil
+
+	i, err := s.UseCase.ReserveItemStock(in.Id, in.Quantity)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return getItemFromItemModel(i), nil
 }
 func (s *ItemServer) Delete(ctx context.Context, in *pb.Item) (*emptypb.Empty, error) {
 	err := s.UseCase.DeleteItemById(in.Id)

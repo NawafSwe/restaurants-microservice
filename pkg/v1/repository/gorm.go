@@ -50,7 +50,22 @@ func (r *ItemRepoImpl) Get(id int64) (models.Item, error) {
 	return item, nil
 }
 func (r *ItemRepoImpl) Update(id int64, i models.Item) (models.Item, error) {
-	return models.Item{}, nil
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*1)
+	defer cancel()
+	var updatedItem models.Item
+	tx := r.db.WithContext(ctx).Model(&updatedItem).Where("id = ?", id).Updates(models.Item{Quantity: i.Quantity})
+
+	if tx.Error != nil {
+		return i, tx.Error
+	}
+	if tx.RowsAffected == 0 {
+		return i, fmt.Errorf("item with id: %v not found", id)
+	}
+
+	tx.Scan(&updatedItem)
+	return updatedItem, nil
+
 }
 func (r *ItemRepoImpl) List() ([]models.Item, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*1)

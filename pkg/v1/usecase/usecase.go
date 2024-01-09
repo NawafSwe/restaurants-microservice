@@ -13,8 +13,13 @@ func New(r interfaces.ItemsRepo) interfaces.ItemsUseCase {
 	return &UseCase{repo: r}
 }
 
-func (u *UseCase) ReserveItemStock(itemId int64, quantity int32) (bool, error) {
-	return true, nil
+func (u *UseCase) ReserveItemStock(itemId int64, quantity int64) (models.Item, error) {
+
+	i, err := u.repo.Update(itemId, models.Item{Quantity: quantity})
+	if err != nil {
+		return i, err
+	}
+	return i, nil
 }
 func (u *UseCase) ListItems() ([]models.Item, error) {
 	items, err := u.repo.List()
