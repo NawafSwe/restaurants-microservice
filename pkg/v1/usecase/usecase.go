@@ -1,6 +1,8 @@
 package usecase
 
 import (
+	"fmt"
+
 	"github.com/nawafswe/warehouse-service/internal/models"
 	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
 )
@@ -15,7 +17,17 @@ func New(r interfaces.ItemsRepo) interfaces.ItemsUseCase {
 
 func (u *UseCase) ReserveItemStock(itemId int64, quantity int64) (models.Item, error) {
 
-	i, err := u.repo.Update(itemId, models.Item{Quantity: quantity})
+	foundItem, err := u.GetItemById(itemId)
+	if err != nil {
+		return models.Item{}, err
+	}
+
+	if quantity > foundItem.Quantity || foundItem.Quantity-quantity < 0 {
+		return models.Item{}, fmt.Errorf("given quantity : %v, cannot be reserved, current stock is: %v", quantity, foundItem.Quantity)
+	}
+
+	i, err := u.repo.Update(itemId, models.Item{Quantity: foundItem.Quantity - quantity})
+
 	if err != nil {
 		return i, err
 	}
