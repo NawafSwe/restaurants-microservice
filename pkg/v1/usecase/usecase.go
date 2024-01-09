@@ -35,3 +35,12 @@ func (u *UseCase) CreateItem(i models.Item) (models.Item, error) {
 	}
 	return createdItem, nil
 }
+func (u *UseCase) GetItemById(id int64) (models.Item, error) {
+	item, err := u.repo.Get(id)
+
+	if err != nil {
+		return item, err
+	}
+
+	return item, nil
+}

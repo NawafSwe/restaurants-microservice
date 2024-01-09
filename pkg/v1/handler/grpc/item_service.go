@@ -50,7 +50,13 @@ func (s *ItemServer) Delete(ctx context.Context, in *pb.Item) (*emptypb.Empty, e
 	return nil, nil
 }
 func (s *ItemServer) Get(ctx context.Context, in *pb.ItemId) (*pb.Item, error) {
-	return &pb.Item{}, nil
+	item, err := s.UseCase.GetItemById(in.Id)
+
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return getItemFromItemModel(item), nil
 }
 
 func getItemFromGrpcRequest(in *pb.Item) models.Item {

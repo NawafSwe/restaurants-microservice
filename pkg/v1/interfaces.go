@@ -16,4 +16,5 @@ type ItemsUseCase interface {
 	ListItems() ([]models.Item, error)
 	ReleaseItemStock(itemId int64, quantity int64) (bool, error)
 	CreateItem(i models.Item) (models.Item, error)
+	GetItemById(id int64) (models.Item, error)
 }

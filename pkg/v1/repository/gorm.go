@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/nawafswe/warehouse-service/internal/models"
@@ -32,7 +33,20 @@ func (r *ItemRepoImpl) Create(i models.Item) (models.Item, error) {
 	return i, nil
 }
 func (r *ItemRepoImpl) Get(id int64) (models.Item, error) {
-	return models.Item{}, nil
+
+	var item models.Item
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+	defer cancel()
+
+	tx := r.db.WithContext(ctx).Find(&item, "id = ?", id)
+
+	if err := tx.Error; err != nil {
+		return item, err
+	}
+	if tx.RowsAffected == 0 {
+		return item, fmt.Errorf("item with id %v not found", id)
+	}
+	return item, nil
 }
 func (r *ItemRepoImpl) Update(id int64, i models.Item) (models.Item, error) {
 	return models.Item{}, nil
