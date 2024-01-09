@@ -17,7 +17,11 @@ func (u *UseCase) ReserveItemStock(itemId int64, quantity int32) (bool, error) {
 	return true, nil
 }
 func (u *UseCase) ListItems() ([]models.Item, error) {
-	return []models.Item{}, nil
+	items, err := u.repo.List()
+	if err != nil {
+		return items, err
+	}
+	return items, nil
 }
 func (u *UseCase) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
 	return true, nil

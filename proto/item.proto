@@ -16,7 +16,7 @@ message ItemId{
     int64 id = 1;
 }
 message ItemList{
-repeated Item itmes = 1;
+repeated Item items = 1;
 }
 
 

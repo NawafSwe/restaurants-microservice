@@ -38,7 +38,15 @@ func (r *ItemRepoImpl) Update(id int64, i models.Item) (models.Item, error) {
 	return models.Item{}, nil
 }
 func (r *ItemRepoImpl) List() ([]models.Item, error) {
-	return []models.Item{}, nil
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*1)
+	defer cancel()
+
+	var items []models.Item
+	tx := r.db.WithContext(ctx).Find(&items)
+	if err := tx.Error; err != nil {
+		return items, err
+	}
+	return items, nil
 }
 
 func (r *ItemRepoImpl) Delete(id int64) error {

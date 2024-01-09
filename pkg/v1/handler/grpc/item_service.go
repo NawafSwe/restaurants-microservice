@@ -24,7 +24,17 @@ func New(s grpc.ServiceRegistrar, u interfaces.ItemsUseCase) {
 }
 
 func (s *ItemServer) List(ctx context.Context, _ *emptypb.Empty) (*pb.ItemList, error) {
-	return &pb.ItemList{}, nil
+	items, err := s.UseCase.ListItems()
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	pbItems := &pb.ItemList{}
+
+	for _, i := range items {
+		pbItems.Items = append(pbItems.Items, getItemFromItemModel(i))
+	}
+
+	return pbItems, nil
 }
 func (s *ItemServer) Create(ctx context.Context, in *pb.Item) (*pb.Item, error) {
 	item, err := s.UseCase.CreateItem(getItemFromGrpcRequest(in))
