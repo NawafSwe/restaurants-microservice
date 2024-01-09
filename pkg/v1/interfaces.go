@@ -14,5 +14,6 @@ type ItemsUseCase interface {
 	// maybe I need to pass an order id
 	ReserveItemStock(itemId int64, quantity int32) (bool, error)
 	ListItems() ([]models.Item, error)
-	ReleaseItemStock(itemId int64, quantity int32) (bool, error)
+	ReleaseItemStock(itemId int64, quantity int64) (bool, error)
+	CreateItem(i models.Item) (models.Item, error)
 }

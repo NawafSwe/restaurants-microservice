@@ -19,6 +19,15 @@ func (u *UseCase) ReserveItemStock(itemId int64, quantity int32) (bool, error) {
 func (u *UseCase) ListItems() ([]models.Item, error) {
 	return []models.Item{}, nil
 }
-func (u *UseCase) ReleaseItemStock(itemId int64, quantity int32) (bool, error) {
+func (u *UseCase) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
 	return true, nil
+}
+
+func (u *UseCase) CreateItem(i models.Item) (models.Item, error) {
+
+	createdItem, err := u.repo.Create(i)
+	if err != nil {
+		return i, err
+	}
+	return createdItem, nil
 }

@@ -3,9 +3,12 @@ package grpc
 import (
 	"context"
 
+	"github.com/nawafswe/warehouse-service/internal/models"
 	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
 	pb "github.com/nawafswe/warehouse-service/proto"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -24,7 +27,11 @@ func (s *ItemServer) List(ctx context.Context, _ *emptypb.Empty) (*pb.ItemList, 
 	return &pb.ItemList{}, nil
 }
 func (s *ItemServer) Create(ctx context.Context, in *pb.Item) (*pb.Item, error) {
-	return in, nil
+	item, err := s.UseCase.CreateItem(getItemFromGrpcRequest(in))
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return getItemFromItemModel(item), nil
 }
 func (s *ItemServer) Update(ctx context.Context, in *pb.Item) (*pb.Item, error) {
 	return in, nil
@@ -36,4 +43,17 @@ func (s *ItemServer) Get(ctx context.Context, in *pb.ItemId) (*pb.Item, error) {
 	return &pb.Item{}, nil
 }
 
-// TODO: Implement transformers from rpc data to go structs
+func getItemFromGrpcRequest(in *pb.Item) models.Item {
+	i := models.Item{Quantity: in.Quantity, Price: in.Price, Sku: in.Sku}
+	i.ID = uint(in.Id)
+	return i
+}
+func getItemFromItemModel(in models.Item) *pb.Item {
+
+	return &pb.Item{
+		Id:       int64(in.ID),
+		Quantity: in.Quantity,
+		Price:    in.Price,
+		Sku:      in.Sku,
+	}
+}

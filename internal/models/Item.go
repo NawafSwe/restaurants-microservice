@@ -4,7 +4,7 @@ import "gorm.io/gorm"
 
 type Item struct {
 	gorm.Model
-	quantity int32
+	Quantity int64
 	Sku      string
 	Price    float64
 }

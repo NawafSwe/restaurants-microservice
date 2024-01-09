@@ -1,6 +1,10 @@
 package repo
 
 import (
+	"context"
+	"errors"
+	"time"
+
 	"github.com/nawafswe/warehouse-service/internal/models"
 	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
 	"gorm.io/gorm"
@@ -15,7 +19,17 @@ func New(db *gorm.DB) interfaces.ItemsRepo {
 }
 
 func (r *ItemRepoImpl) Create(i models.Item) (models.Item, error) {
-	return models.Item{}, nil
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+	defer cancel()
+	tx := r.db.WithContext(ctx).Create(&i)
+	if tx.Error != nil {
+		return i, tx.Error
+	}
+
+	if tx.RowsAffected == 0 {
+		return i, errors.New("failed to create item")
+	}
+	return i, nil
 }
 func (r *ItemRepoImpl) Get(id int64) (models.Item, error) {
 	return models.Item{}, nil
