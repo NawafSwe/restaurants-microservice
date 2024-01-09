@@ -47,7 +47,12 @@ func (s *ItemServer) Update(ctx context.Context, in *pb.Item) (*pb.Item, error) 
 	return in, nil
 }
 func (s *ItemServer) Delete(ctx context.Context, in *pb.Item) (*emptypb.Empty, error) {
-	return nil, nil
+	err := s.UseCase.DeleteItemById(in.Id)
+
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return &emptypb.Empty{}, nil
 }
 func (s *ItemServer) Get(ctx context.Context, in *pb.ItemId) (*pb.Item, error) {
 	item, err := s.UseCase.GetItemById(in.Id)

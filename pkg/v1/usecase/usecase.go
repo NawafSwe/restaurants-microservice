@@ -44,3 +44,7 @@ func (u *UseCase) GetItemById(id int64) (models.Item, error) {
 
 	return item, nil
 }
+
+func (u *UseCase) DeleteItemById(id int64) error {
+	return u.repo.Delete(id)
+}

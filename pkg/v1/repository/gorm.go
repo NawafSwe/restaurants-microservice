@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/nawafswe/warehouse-service/internal/models"
@@ -64,5 +65,17 @@ func (r *ItemRepoImpl) List() ([]models.Item, error) {
 }
 
 func (r *ItemRepoImpl) Delete(id int64) error {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*1)
+	defer cancel()
+	var item models.Item
+	tx := r.db.WithContext(ctx).Delete(&item, "id = ?", id)
+
+	if tx.Error != nil {
+		log.Printf("err : %v\n", tx.Error.Error())
+		return tx.Error
+	}
+	if tx.RowsAffected == 0 {
+		return fmt.Errorf("failed to delete item with id: %v, probably not found", id)
+	}
 	return nil
 }
