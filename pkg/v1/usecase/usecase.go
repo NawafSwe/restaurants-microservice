@@ -1,6 +1,7 @@
 package usecase
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/nawafswe/warehouse-service/internal/models"
@@ -16,6 +17,10 @@ func New(r interfaces.ItemsRepo) interfaces.ItemsUseCase {
 }
 
 func (u *UseCase) ReserveItemStock(itemId int64, quantity int64) (models.Item, error) {
+
+	if quantity < 0 {
+		return models.Item{}, errors.New("supplied quantity should be greater than zero")
+	}
 
 	foundItem, err := u.GetItemById(itemId)
 	if err != nil {
@@ -41,6 +46,15 @@ func (u *UseCase) ListItems() ([]models.Item, error) {
 	return items, nil
 }
 func (u *UseCase) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
+
+	if quantity < 0 {
+		return false, errors.New("supplied quantity should be greater than zero")
+	}
+	i, err := u.GetItemById(itemId)
+	if err != nil {
+		return false, err
+	}
+	u.repo.Update(itemId, models.Item{Quantity: i.Quantity + quantity})
 	return true, nil
 }
 
