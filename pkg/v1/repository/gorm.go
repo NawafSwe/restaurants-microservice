@@ -41,6 +41,7 @@ func (r *ItemRepoImpl) Get(id int64) (models.Item, error) {
 
 	tx := r.db.WithContext(ctx).Find(&item, "id = ?", id)
 
+	// TODO: Maybe I use sentinel errors
 	if err := tx.Error; err != nil {
 		return item, err
 	}

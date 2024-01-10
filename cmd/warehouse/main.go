@@ -34,7 +34,7 @@ func main() {
 
 	isTLSEnabled, _ := strconv.ParseBool(os.Getenv("TLS_ENABLED"))
 	log.Printf("isTLSEnabled: %v\n", isTLSEnabled)
-	srvOpts := []grpc.ServerOption{}
+	var srvOpts []grpc.ServerOption
 	if isTLSEnabled {
 		cred, err := credentials.NewServerTLSFromFile(os.Getenv("SERVER_CRT"), os.Getenv("SERVER_PEM"))
 		if err != nil {
