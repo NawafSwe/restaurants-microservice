@@ -2,6 +2,7 @@ package messaging
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"time"
@@ -11,19 +12,22 @@ import (
 )
 
 type PUBSUB struct {
+	C *pubsub.Client
 }
 
-func (p PUBSUB) createSub(subId string, t *pubsub.Topic) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
-	defer cancel()
-	client, err := pubsub.NewClient(ctx, os.Getenv("GOOGLE_PROJECT_ID"))
-	// close client when exiting from this function
+func New(projectId string) PUBSUB {
+	// we need a longed lived context to maintain client connection, using withCancel or timeout will cause unauthorized error, because the context going to be cancelled
+	c, err := pubsub.NewClient(context.Background(), projectId)
 	if err != nil {
-		log.Fatalf("failed to get google client while trying to create sub, err: %v\n", err)
+		log.Fatalf("failed to obtain a pubsub client for project: %v, err: %v\n", projectId, err)
 	}
-	defer client.Close()
+	return PUBSUB{C: c}
+}
 
-	sub, err := client.CreateSubscription(ctx, subId, pubsub.SubscriptionConfig{
+func (p PUBSUB) CreateSub(subId string, t *pubsub.Topic) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	sub, err := p.C.CreateSubscription(ctx, subId, pubsub.SubscriptionConfig{
 		Topic: t,
 	})
 
@@ -40,19 +44,13 @@ func (p PUBSUB) createSub(subId string, t *pubsub.Topic) {
 
 }
 
-func (p PUBSUB) CreateTopic(topic string) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+func (p PUBSUB) CreateTopic(topic string) *pubsub.Topic {
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	client, err := pubsub.NewClient(ctx, os.Getenv("GOOGLE_PROJECT_ID"))
-	if err != nil {
-		log.Fatalf("error occurred while obtaining a google pubsub client, err: %v \n", err)
-	}
-	defer client.Close()
-
-	t := client.Topic(topic)
-	if val, _ := t.Exists(context.Background()); !val {
-		_, err := client.CreateTopic(context.Background(), topic)
+	t := p.C.Topic(topic)
+	if val, _ := t.Exists(ctx); !val {
+		_, err := p.C.CreateTopic(ctx, topic)
 		if err != nil {
 			log.Fatalf("failed to create topic: %v, err: %v\n", topic, err)
 		}
@@ -60,22 +58,18 @@ func (p PUBSUB) CreateTopic(topic string) {
 	} else {
 		log.Printf("topic %v already exist\n", topic)
 	}
-
+	return t
 }
 
 func (p PUBSUB) CreateTopicWithSchema(topic string, tc pubsub.TopicConfig) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*100)
 	defer cancel()
 
-	client, err := pubsub.NewClient(ctx, os.Getenv("GOOGLE_PROJECT_ID"))
-	if err != nil {
+	c, _ := pubsub.NewClient(context.Background(), os.Getenv("GOOGLE_PROJECT_ID"))
 
-		log.Fatalf("failed to obtain google pubsub client to create topic with schema, err: %v\n", err)
-	}
-	defer client.Close()
-	t := client.Topic(topic)
+	t := c.Topic(topic)
 	if val, _ := t.Exists(context.Background()); !val {
-		_, err := client.CreateTopicWithConfig(context.Background(), topic, &tc)
+		_, err := p.C.CreateTopicWithConfig(ctx, topic, &tc)
 		if err != nil {
 			log.Fatalf("failed to create topic: %v, err: %v\n", topic, err)
 		}
@@ -83,4 +77,27 @@ func (p PUBSUB) CreateTopicWithSchema(topic string, tc pubsub.TopicConfig) {
 	} else {
 		log.Printf("topic %v already exist\n", topic)
 	}
+}
+
+func (p PUBSUB) RetrieveTopic(topicId string) (*pubsub.Topic, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+
+	defer cancel()
+	t := p.C.Topic(topicId)
+	log.Println(t.String())
+	b, err := t.Exists(ctx)
+	log.Println(b)
+	if err != nil {
+		return nil, fmt.Errorf("failed to retrieve topic: %v , err: %v", topicId, err)
+	} else if !b {
+		return nil, fmt.Errorf("topic %v is not found in your project, please create it if you are going to maintain it", topicId)
+	}
+
+	return t, nil
+}
+
+func SetUpPubSub(ps *PUBSUB) {
+	t := ps.CreateTopic("orderCreated")
+	ps.CreateSub("reserveItemStock", t)
+
 }

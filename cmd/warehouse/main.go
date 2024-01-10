@@ -10,6 +10,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/nawafswe/warehouse-service/internal/db"
+	"github.com/nawafswe/warehouse-service/pkg/messaging"
 	itemsGrpc "github.com/nawafswe/warehouse-service/pkg/v1/handler/grpc"
 	repo "github.com/nawafswe/warehouse-service/pkg/v1/repository"
 	"github.com/nawafswe/warehouse-service/pkg/v1/usecase"
@@ -30,6 +31,7 @@ func main() {
 	}
 
 	isTLSEnabled, _ := strconv.ParseBool(os.Getenv("TLS_ENABLED"))
+	log.Printf("isTLSEnabled: %v\n", isTLSEnabled)
 	srvOpts := []grpc.ServerOption{}
 	if isTLSEnabled {
 		cred, err := credentials.NewServerTLSFromFile(os.Getenv("SERVER_CRT"), os.Getenv("SERVER_PEM"))
@@ -49,6 +51,11 @@ func main() {
 	itemsRepo := repo.New(dbConn)
 	itemsUseCase := usecase.New(itemsRepo)
 	itemsGrpc.New(s, itemsUseCase)
+
+	ps := messaging.New(os.Getenv("GOOGLE_PROJECT_ID"))
+	defer ps.C.Close()
+	// generate pub sub client
+	messaging.SetUpPubSub(&ps)
 	log.Printf("server is up and running at: %v\n", *port)
 	if err := s.Serve(lis); err != nil {
 		log.Fatalf("failed to start a grpc server, err: %v\n", err)

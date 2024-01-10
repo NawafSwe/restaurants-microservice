@@ -19,3 +19,7 @@ type ItemsUseCase interface {
 	GetItemById(id int64) (models.Item, error)
 	DeleteItemById(id int64) error
 }
+
+// type Messaging interface {
+
+// }
