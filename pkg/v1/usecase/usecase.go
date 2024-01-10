@@ -4,20 +4,21 @@ import (
 	"errors"
 	"fmt"
 	pb "github.com/nawafswe/warehouse-service/proto"
+	"log"
 
 	"github.com/nawafswe/warehouse-service/internal/models"
 	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
 )
 
-type UseCase struct {
+type ItemUseCaseImpl struct {
 	repo interfaces.ItemsRepo
 }
 
 func New(r interfaces.ItemsRepo) interfaces.ItemsUseCase {
-	return &UseCase{repo: r}
+	return &ItemUseCaseImpl{repo: r}
 }
 
-func (u *UseCase) ReserveItemStock(itemId int64, quantity int64) (models.Item, error) {
+func (u *ItemUseCaseImpl) ReserveItemStock(itemId int64, quantity int64) (models.Item, error) {
 
 	if quantity < 0 {
 		return models.Item{}, errors.New("supplied quantity should be greater than zero")
@@ -39,14 +40,14 @@ func (u *UseCase) ReserveItemStock(itemId int64, quantity int64) (models.Item, e
 	}
 	return i, nil
 }
-func (u *UseCase) ListItems() ([]models.Item, error) {
+func (u *ItemUseCaseImpl) ListItems() ([]models.Item, error) {
 	items, err := u.repo.List()
 	if err != nil {
 		return items, err
 	}
 	return items, nil
 }
-func (u *UseCase) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
+func (u *ItemUseCaseImpl) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
 
 	if quantity < 0 {
 		return false, errors.New("supplied quantity should be greater than zero")
@@ -55,11 +56,14 @@ func (u *UseCase) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	u.repo.Update(itemId, models.Item{Quantity: i.Quantity + quantity})
+
+	if _, err := u.repo.Update(itemId, models.Item{Quantity: i.Quantity + quantity}); err != nil {
+		return false, err
+	}
 	return true, nil
 }
 
-func (u *UseCase) CreateItem(i models.Item) (models.Item, error) {
+func (u *ItemUseCaseImpl) CreateItem(i models.Item) (models.Item, error) {
 
 	createdItem, err := u.repo.Create(i)
 	if err != nil {
@@ -67,7 +71,7 @@ func (u *UseCase) CreateItem(i models.Item) (models.Item, error) {
 	}
 	return createdItem, nil
 }
-func (u *UseCase) GetItemById(id int64) (models.Item, error) {
+func (u *ItemUseCaseImpl) GetItemById(id int64) (models.Item, error) {
 	item, err := u.repo.Get(id)
 
 	if err != nil {
@@ -77,23 +81,60 @@ func (u *UseCase) GetItemById(id int64) (models.Item, error) {
 	return item, nil
 }
 
-func (u *UseCase) DeleteItemById(id int64) error {
+func (u *ItemUseCaseImpl) DeleteItemById(id int64) error {
 	return u.repo.Delete(id)
 }
 
-func (u *UseCase) GetItemsBySku(skus []string) ([]models.Item, error) {
-	items, err := u.repo.GetItemsBySku(skus)
+func (u *ItemUseCaseImpl) GetItemsByIds(ids []int64) ([]models.Item, error) {
+	items, err := u.repo.GetItemsByIds(ids)
 	if err != nil {
 		return items, err
 	}
 	return items, nil
 }
 
-func (u *UseCase) HandleOrderCreatedEvent(order *pb.Order, items []models.Item) {
-	//translator := OrderTranslator{}
-	//o := translator.ToDomain(order)
+func (u *ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
+	translator := OrderTranslator{}
+	o := translator.ToDomain(order)
+	var ids []int64
+	for _, i := range o.Items {
+		ids = append(ids, i.ItemId)
+	}
+
+	items, err := u.GetItemsByIds(ids)
+
+	if err != nil {
+		log.Printf("err occurred while fetching items by skus, err: %v\n", err)
+		return err
+	}
+	log.Printf("items ---> %v\n", items)
+	if len(items) != len(order.Items) {
+		return errors.New("invalid item id were provided, make sure items ids are valid")
+	}
+
+	orderedQuantitiesMap := make(map[int64]int64)
+	for _, i := range order.Items {
+		orderedQuantitiesMap[i.ItemId] = int64(i.OrderedQuantity)
+	}
+	for _, i := range items {
+		if v := orderedQuantitiesMap[int64(i.ID)]; v > i.Quantity {
+			return fmt.Errorf("ordered quantity for item with id: %v, and sku: %v, cannot be supplied, avialibale quantity is %v", i.ID, i.Sku, i.Quantity)
+		}
+
+	}
+	// reserving stocks next
+
+	for k, v := range orderedQuantitiesMap {
+		_, err := u.ReserveItemStock(k, v)
+		if err != nil {
+			return fmt.Errorf("err occured while reserving stock for itemId:%v, %w", k, err)
+		}
+	}
+	return nil
 
 }
+
+//Translation layer section, this could be moved into separate package called translator acting as an anti-corruption layer
 
 type OrderedItem struct {
 	ItemId          int64

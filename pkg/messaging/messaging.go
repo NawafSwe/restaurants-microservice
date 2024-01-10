@@ -118,11 +118,14 @@ func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, u
 				msg.Nack()
 				return
 			}
-			log.Printf("marshled order ---> %v\n", &order)
 
 			// execute use case to reserve item stock, passing items or sku
 			// update order status if succeed
-			log.Printf("Message received from subscriber: %v, msgId: %v\n", subId, msg.ID)
+			log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
+			if err := useCase.HandleOrderCreatedEvent(&order); err != nil {
+				msg.Nack()
+				return
+			}
 			msg.Ack()
 		})
 		if err != nil {

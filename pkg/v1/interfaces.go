@@ -1,6 +1,9 @@
 package v1
 
-import "github.com/nawafswe/warehouse-service/internal/models"
+import (
+	"github.com/nawafswe/warehouse-service/internal/models"
+	pb "github.com/nawafswe/warehouse-service/proto"
+)
 
 type ItemsRepo interface {
 	Create(i models.Item) (models.Item, error)
@@ -8,7 +11,7 @@ type ItemsRepo interface {
 	Update(id int64, i models.Item) (models.Item, error)
 	List() ([]models.Item, error)
 	Delete(id int64) error
-	GetItemsBySku(sku []string) ([]models.Item, error)
+	GetItemsByIds(ids []int64) ([]models.Item, error)
 }
 
 type ItemsUseCase interface {
@@ -18,7 +21,8 @@ type ItemsUseCase interface {
 	CreateItem(i models.Item) (models.Item, error)
 	GetItemById(id int64) (models.Item, error)
 	DeleteItemById(id int64) error
-	GetItemsBySku(sku []string) ([]models.Item, error)
+	GetItemsByIds(ids []int64) ([]models.Item, error)
+	HandleOrderCreatedEvent(order *pb.Order) error
 }
 
 // type Messaging interface {

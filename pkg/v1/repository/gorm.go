@@ -101,7 +101,7 @@ func (r *ItemRepoImpl) GetItemsBySku(skus []string) ([]models.Item, error) {
 	defer cancel()
 
 	var items []models.Item
-	tx := r.db.WithContext(ctx).Model(&items).Where("sku in (?)", skus)
+	tx := r.db.WithContext(ctx).Where("sku IN (?)", skus).Find(&items)
 	if tx.Error != nil {
 		// wrapping the error
 		return items, fmt.Errorf("db error %w", tx.Error)
