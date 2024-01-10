@@ -1,12 +1,14 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
 	"net"
 	"os"
 	"strconv"
+	"sync"
 
 	"github.com/joho/godotenv"
 	"github.com/nawafswe/warehouse-service/internal/db"
@@ -55,10 +57,26 @@ func main() {
 	ps := messaging.New(os.Getenv("GOOGLE_PROJECT_ID"))
 	defer ps.C.Close()
 	// generate pub sub client
-	messaging.SetUpPubSub(&ps)
-	log.Printf("server is up and running at: %v\n", *port)
-	if err := s.Serve(lis); err != nil {
-		log.Fatalf("failed to start a grpc server, err: %v\n", err)
-	}
+	// messaging.SetUpPubSub(&ps)
+	var wg sync.WaitGroup
+	wg.Add(2)
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+
+		defer wg.Done()
+		// start pulling messages
+		ps.PullMessages(ctx, "reserveItemStock")
+	}()
+	go func() {
+		// stop google pub sub listeners
+		defer cancel()
+		defer wg.Done()
+		log.Printf("server is up and running at: %v\n", *port)
+		if err := s.Serve(lis); err != nil {
+			log.Fatalf("failed to start a grpc server, err: %v\n", err)
+		}
+
+	}()
+	wg.Wait()
 
 }

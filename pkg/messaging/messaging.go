@@ -96,8 +96,32 @@ func (p PUBSUB) RetrieveTopic(topicId string) (*pubsub.Topic, error) {
 	return t, nil
 }
 
-func SetUpPubSub(ps *PUBSUB) {
-	t := ps.CreateTopic("orderCreated")
-	ps.CreateSub("reserveItemStock", t)
-
+func (p PUBSUB) PullMessages(ctx context.Context, subId string) {
+	// building context from parent
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	s := p.C.Subscription(subId)
+	if b, err := s.Exists(ctx); err != nil {
+		log.Printf("failed to get subscriber: %v, err: %v\n", subId, err)
+	} else if !b {
+		log.Printf("subscriber with id: %v is not found\n", subId)
+	} else {
+		log.Printf("Awaiting for messages for subId: %v\n", subId)
+		err := s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
+			log.Printf("Message received from subscriber: %v, msgId: %v\n", subId, msg.ID)
+			log.Printf("Message content: %v\n", string(msg.Data))
+			msg.Ack()
+		})
+		if err != nil {
+			// this will cancel the go routine
+			log.Printf("failed to receive messages on sub: %v, err: %v\n", subId, err)
+			return
+		}
+	}
 }
+
+// func SetUpPubSub(ps *PUBSUB) {
+// 	t := ps.CreateTopic("orderCreated")
+// 	ps.CreateSub("reserveItemStock", t)
+
+// }
