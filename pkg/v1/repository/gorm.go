@@ -95,3 +95,20 @@ func (r *ItemRepoImpl) Delete(id int64) error {
 	}
 	return nil
 }
+
+func (r *ItemRepoImpl) GetItemsBySku(skus []string) ([]models.Item, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+	defer cancel()
+
+	var items []models.Item
+	tx := r.db.WithContext(ctx).Model(&items).Where("sku in (?)", skus)
+	if tx.Error != nil {
+		// wrapping the error
+		return items, fmt.Errorf("db error %w", tx.Error)
+	}
+	if tx.RowsAffected == 0 {
+		return items, fmt.Errorf("items with sku %v, not found", skus)
+	}
+
+	return items, nil
+}

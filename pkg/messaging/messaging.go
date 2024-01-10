@@ -3,6 +3,9 @@ package messaging
 import (
 	"context"
 	"fmt"
+	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
+	pb "github.com/nawafswe/warehouse-service/proto"
+	"google.golang.org/protobuf/proto"
 	"log"
 	"os"
 	"time"
@@ -96,7 +99,7 @@ func (p PUBSUB) RetrieveTopic(topicId string) (*pubsub.Topic, error) {
 	return t, nil
 }
 
-func (p PUBSUB) PullMessages(ctx context.Context, subId string) {
+func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, useCase interfaces.ItemsUseCase) {
 	// building context from parent
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -108,8 +111,18 @@ func (p PUBSUB) PullMessages(ctx context.Context, subId string) {
 	} else {
 		log.Printf("Awaiting for messages for subId: %v\n", subId)
 		err := s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
+			var order pb.Order
+			err := proto.Unmarshal(msg.Data, &order)
+			if err != nil {
+				log.Printf("error ocurred while converting message to order message, err: %v\n", err)
+				msg.Nack()
+				return
+			}
+			log.Printf("marshled order ---> %v\n", &order)
+
+			// execute use case to reserve item stock, passing items or sku
+			// update order status if succeed
 			log.Printf("Message received from subscriber: %v, msgId: %v\n", subId, msg.ID)
-			log.Printf("Message content: %v\n", string(msg.Data))
 			msg.Ack()
 		})
 		if err != nil {

@@ -3,6 +3,7 @@ package usecase
 import (
 	"errors"
 	"fmt"
+	pb "github.com/nawafswe/warehouse-service/proto"
 
 	"github.com/nawafswe/warehouse-service/internal/models"
 	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
@@ -78,4 +79,75 @@ func (u *UseCase) GetItemById(id int64) (models.Item, error) {
 
 func (u *UseCase) DeleteItemById(id int64) error {
 	return u.repo.Delete(id)
+}
+
+func (u *UseCase) GetItemsBySku(skus []string) ([]models.Item, error) {
+	items, err := u.repo.GetItemsBySku(skus)
+	if err != nil {
+		return items, err
+	}
+	return items, nil
+}
+
+func (u *UseCase) HandleOrderCreatedEvent(order *pb.Order, items []models.Item) {
+	//translator := OrderTranslator{}
+	//o := translator.ToDomain(order)
+
+}
+
+type OrderedItem struct {
+	ItemId          int64
+	Sku             string
+	OrderedQuantity int32
+	Price           float64
+}
+type Order struct {
+	Id         int64
+	CustomerId int64
+	Items      []OrderedItem
+	Status     string
+	GrandTotal float64
+}
+
+type OrderTranslator struct{}
+
+func (t *OrderTranslator) ToDomain(order *pb.Order) Order {
+	// Translate from pb.Order to models.Order
+	var items []OrderedItem
+	for _, i := range order.Items {
+		items = append(items,
+			OrderedItem{
+				Sku:             i.Sku,
+				OrderedQuantity: i.OrderedQuantity,
+				ItemId:          i.ItemId,
+				Price:           i.Price,
+			})
+	}
+	return Order{
+		Id:         order.OrderId,
+		CustomerId: order.CustomerId,
+		Items:      items,
+		Status:     order.Status,
+		GrandTotal: order.GrandTotal,
+	}
+}
+
+func (t *OrderTranslator) FromDomain(order Order) *pb.Order {
+	// Translate from models.Order to pb.Order
+	var items []*pb.OrderedItem
+	for _, i := range order.Items {
+		items = append(items, &pb.OrderedItem{
+			Sku:             i.Sku,
+			OrderedQuantity: i.OrderedQuantity,
+			ItemId:          i.ItemId,
+			Price:           i.Price,
+		})
+	}
+	return &pb.Order{
+		OrderId:    order.Id,
+		CustomerId: order.CustomerId,
+		Status:     order.Status,
+		Items:      items,
+		GrandTotal: order.GrandTotal,
+	}
 }

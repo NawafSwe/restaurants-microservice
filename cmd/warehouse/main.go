@@ -65,7 +65,7 @@ func main() {
 
 		defer wg.Done()
 		// start pulling messages
-		ps.PullMessages(ctx, "reserveItemStock")
+		ps.ReserveStockForOrderHandler(ctx, "reserveItemStock", itemsUseCase)
 	}()
 	go func() {
 		// stop google pub sub listeners
