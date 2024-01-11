@@ -98,7 +98,8 @@ func (u *ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
 	o := translator.ToDomain(order)
 	var ids []int64
 	for _, i := range o.Items {
-		ids = append(ids, i.ItemId)
+		log.Printf("orderedItemId: %v \n", i.OrderedItemId)
+		ids = append(ids, i.OrderedItemId)
 	}
 
 	items, err := u.GetItemsByIds(ids)
@@ -114,7 +115,7 @@ func (u *ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
 
 	orderedQuantitiesMap := make(map[int64]int64)
 	for _, i := range order.Items {
-		orderedQuantitiesMap[i.ItemId] = int64(i.OrderedQuantity)
+		orderedQuantitiesMap[i.OrderedItemId] = int64(i.OrderedQuantity)
 	}
 	for _, i := range items {
 		if v := orderedQuantitiesMap[int64(i.ID)]; v > i.Quantity {
@@ -138,6 +139,7 @@ func (u *ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
 
 type OrderedItem struct {
 	ItemId          int64
+	OrderedItemId   int64
 	Sku             string
 	OrderedQuantity int32
 	Price           float64
@@ -161,6 +163,7 @@ func (t *OrderTranslator) ToDomain(order *pb.Order) Order {
 				Sku:             i.Sku,
 				OrderedQuantity: i.OrderedQuantity,
 				ItemId:          i.ItemId,
+				OrderedItemId:   i.OrderedItemId,
 				Price:           i.Price,
 			})
 	}
@@ -181,6 +184,7 @@ func (t *OrderTranslator) FromDomain(order Order) *pb.Order {
 			Sku:             i.Sku,
 			OrderedQuantity: i.OrderedQuantity,
 			ItemId:          i.ItemId,
+			OrderedItemId:   i.OrderedItemId,
 			Price:           i.Price,
 		})
 	}

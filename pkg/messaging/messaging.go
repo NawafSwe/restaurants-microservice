@@ -123,6 +123,7 @@ func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, u
 			// update order status if succeed
 			log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
 			if err := useCase.HandleOrderCreatedEvent(&order); err != nil {
+				log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
 				msg.Nack()
 				return
 			}
