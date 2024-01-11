@@ -136,7 +136,7 @@ func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, u
 				msg.Nack()
 				return
 			}
-
+			log.Printf("order ---> %v\n", &order)
 			// execute use case to reserve item stock, passing items or sku
 			// update order status if succeed
 			log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
@@ -152,7 +152,7 @@ func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, u
 				})
 			} else {
 				log.Printf("order approved, all items can be supplied for order: %v \n", order.OrderId)
-				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
+				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Approved"})
 				if err != nil {
 					log.Printf("faild to marshal order status message, err: %v\n", err)
 				}
