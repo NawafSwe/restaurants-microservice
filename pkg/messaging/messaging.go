@@ -98,11 +98,29 @@ func (p PUBSUB) RetrieveTopic(topicId string) (*pubsub.Topic, error) {
 
 	return t, nil
 }
+func (p PUBSUB) GetTopic(ctx context.Context, topicId string) (*pubsub.Topic, error) {
+	t := p.C.Topic(topicId)
+
+	if b, err := t.Exists(ctx); err != nil {
+		return nil, fmt.Errorf("failed to get topic: %v, err: %w", topicId, err)
+	} else if !b {
+		return nil, fmt.Errorf("failed to get topic: %v, it is not found", topicId)
+	}
+	return t, nil
+}
 
 func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, useCase interfaces.ItemsUseCase) {
 	// building context from parent
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	itemStockReservedTopic, err := p.GetTopic(ctx, "itemStockReserved")
+	if err != nil {
+		log.Fatalf(err.Error())
+	}
+	itemOutOfStockTopic, err := p.GetTopic(ctx, "itemOutOfStock")
+	if err != nil {
+		log.Fatalf(err.Error())
+	}
 	s := p.C.Subscription(subId)
 	if b, err := s.Exists(ctx); err != nil {
 		log.Printf("failed to get subscriber: %v, err: %v\n", subId, err)
@@ -122,12 +140,29 @@ func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, u
 			// execute use case to reserve item stock, passing items or sku
 			// update order status if succeed
 			log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
+			// checking the type of the error, if out of stock, then ack
 			if err := useCase.HandleOrderCreatedEvent(&order); err != nil {
 				log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
-				msg.Nack()
-				return
+				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
+				if err != nil {
+					log.Printf("faild to marshal order status message, err: %v\n", err)
+				}
+				itemOutOfStockTopic.Publish(ctx, &pubsub.Message{
+					Data: data,
+				})
+			} else {
+				log.Printf("order approved, all items can be supplied for order: %v \n", order.OrderId)
+				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
+				if err != nil {
+					log.Printf("faild to marshal order status message, err: %v\n", err)
+				}
+				itemStockReservedTopic.Publish(ctx,
+					&pubsub.Message{
+						Data: data,
+					})
 			}
 			msg.Ack()
+
 		})
 		if err != nil {
 			// this will cancel the go routine
@@ -136,9 +171,3 @@ func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, u
 		}
 	}
 }
-
-// func SetUpPubSub(ps *PUBSUB) {
-// 	t := ps.CreateTopic("orderCreated")
-// 	ps.CreateSub("reserveItemStock", t)
-
-// }

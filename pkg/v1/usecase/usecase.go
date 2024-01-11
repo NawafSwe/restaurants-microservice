@@ -118,13 +118,12 @@ func (u *ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
 		orderedQuantitiesMap[i.OrderedItemId] = int64(i.OrderedQuantity)
 	}
 	for _, i := range items {
-		if v := orderedQuantitiesMap[int64(i.ID)]; v > i.Quantity {
+		if v, ok := orderedQuantitiesMap[int64(i.ID)]; v > i.Quantity || !ok {
 			return fmt.Errorf("ordered quantity for item with id: %v, and sku: %v, cannot be supplied, avialibale quantity is %v", i.ID, i.Sku, i.Quantity)
 		}
 
 	}
 	// reserving stocks next
-
 	for k, v := range orderedQuantitiesMap {
 		_, err := u.ReserveItemStock(k, v)
 		if err != nil {
