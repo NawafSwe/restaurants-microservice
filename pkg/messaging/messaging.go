@@ -109,6 +109,8 @@ func (p PUBSUB) GetTopic(ctx context.Context, topicId string) (*pubsub.Topic, er
 	return t, nil
 }
 
+// TODO: Move this into the use case to be considered as geographic saga + segregate messaging logic, like purly accessing p.C
+
 func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, useCase interfaces.ItemsUseCase) {
 	// building context from parent
 	ctx, cancel := context.WithCancel(ctx)
