@@ -1,24 +1,28 @@
 package usecase
 
 import (
+	"cloud.google.com/go/pubsub"
+	"context"
 	"errors"
 	"fmt"
-	pb "github.com/nawafswe/warehouse-service/proto"
-	"log"
-
 	"github.com/nawafswe/warehouse-service/internal/models"
+	"github.com/nawafswe/warehouse-service/pkg/messaging"
 	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
+	pb "github.com/nawafswe/warehouse-service/proto"
+	"google.golang.org/protobuf/proto"
+	"log"
 )
 
 type ItemUseCaseImpl struct {
-	repo interfaces.ItemsRepo
+	repo         interfaces.ItemsRepo
+	pubSubClient messaging.PUBSUB
 }
 
-func New(r interfaces.ItemsRepo) interfaces.ItemsUseCase {
-	return &ItemUseCaseImpl{repo: r}
+func New(r interfaces.ItemsRepo, pubSubClient messaging.PUBSUB) interfaces.ItemsUseCase {
+	return &ItemUseCaseImpl{repo: r, pubSubClient: pubSubClient}
 }
 
-func (u *ItemUseCaseImpl) ReserveItemStock(itemId int64, quantity int64) (models.Item, error) {
+func (u ItemUseCaseImpl) ReserveItemStock(itemId int64, quantity int64) (models.Item, error) {
 
 	if quantity < 0 {
 		return models.Item{}, errors.New("supplied quantity should be greater than zero")
@@ -40,14 +44,14 @@ func (u *ItemUseCaseImpl) ReserveItemStock(itemId int64, quantity int64) (models
 	}
 	return i, nil
 }
-func (u *ItemUseCaseImpl) ListItems() ([]models.Item, error) {
+func (u ItemUseCaseImpl) ListItems() ([]models.Item, error) {
 	items, err := u.repo.List()
 	if err != nil {
 		return items, err
 	}
 	return items, nil
 }
-func (u *ItemUseCaseImpl) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
+func (u ItemUseCaseImpl) ReleaseItemStock(itemId int64, quantity int64) (bool, error) {
 
 	if quantity < 0 {
 		return false, errors.New("supplied quantity should be greater than zero")
@@ -63,7 +67,7 @@ func (u *ItemUseCaseImpl) ReleaseItemStock(itemId int64, quantity int64) (bool, 
 	return true, nil
 }
 
-func (u *ItemUseCaseImpl) CreateItem(i models.Item) (models.Item, error) {
+func (u ItemUseCaseImpl) CreateItem(i models.Item) (models.Item, error) {
 
 	createdItem, err := u.repo.Create(i)
 	if err != nil {
@@ -71,7 +75,7 @@ func (u *ItemUseCaseImpl) CreateItem(i models.Item) (models.Item, error) {
 	}
 	return createdItem, nil
 }
-func (u *ItemUseCaseImpl) GetItemById(id int64) (models.Item, error) {
+func (u ItemUseCaseImpl) GetItemById(id int64) (models.Item, error) {
 	item, err := u.repo.Get(id)
 
 	if err != nil {
@@ -81,11 +85,11 @@ func (u *ItemUseCaseImpl) GetItemById(id int64) (models.Item, error) {
 	return item, nil
 }
 
-func (u *ItemUseCaseImpl) DeleteItemById(id int64) error {
+func (u ItemUseCaseImpl) DeleteItemById(id int64) error {
 	return u.repo.Delete(id)
 }
 
-func (u *ItemUseCaseImpl) GetItemsByIds(ids []int64) ([]models.Item, error) {
+func (u ItemUseCaseImpl) GetItemsByIds(ids []int64) ([]models.Item, error) {
 	items, err := u.repo.GetItemsByIds(ids)
 	if err != nil {
 		return items, err
@@ -93,7 +97,7 @@ func (u *ItemUseCaseImpl) GetItemsByIds(ids []int64) ([]models.Item, error) {
 	return items, nil
 }
 
-func (u *ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
+func (u ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
 	translator := OrderTranslator{}
 	o := translator.ToDomain(order)
 	var ids []int64
@@ -134,6 +138,70 @@ func (u *ItemUseCaseImpl) HandleOrderCreatedEvent(order *pb.Order) error {
 
 }
 
+func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
+	// building context from parent
+	subId := "reserveItemStock"
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	itemStockReservedTopic, err := u.pubSubClient.GetTopic(ctx, "itemStockReserved")
+	if err != nil {
+		log.Fatalf(err.Error())
+	}
+	itemOutOfStockTopic, err := u.pubSubClient.GetTopic(ctx, "itemOutOfStock")
+	if err != nil {
+		log.Fatalf(err.Error())
+	}
+	s := u.pubSubClient.C.Subscription(subId)
+	if b, err := s.Exists(ctx); err != nil {
+		log.Printf("failed to get subscriber: %v, err: %v\n", subId, err)
+	} else if !b {
+		log.Printf("subscriber with id: %v is not found\n", subId)
+	} else {
+		log.Printf("Awaiting for messages for subId: %v\n", subId)
+		err := s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
+			var order pb.Order
+			err := proto.Unmarshal(msg.Data, &order)
+			if err != nil {
+				log.Printf("error ocurred while converting message to order message, err: %v\n", err)
+				msg.Nack()
+				return
+			}
+			log.Printf("order ---> %v\n", &order)
+			// execute use case to reserve item stock, passing items or sku
+			// update order status if succeed
+			log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
+			// checking the type of the error, if out of stock, then ack
+			if err := u.HandleOrderCreatedEvent(&order); err != nil {
+				log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
+				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
+				if err != nil {
+					log.Printf("faild to marshal order status message, err: %v\n", err)
+				}
+				itemOutOfStockTopic.Publish(ctx, &pubsub.Message{
+					Data: data,
+				})
+			} else {
+				log.Printf("order approved, all items can be supplied for order: %v \n", order.OrderId)
+				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Approved"})
+				if err != nil {
+					log.Printf("faild to marshal order status message, err: %v\n", err)
+				}
+				itemStockReservedTopic.Publish(ctx,
+					&pubsub.Message{
+						Data: data,
+					})
+			}
+			msg.Ack()
+
+		})
+		if err != nil {
+			// this will cancel the go routine
+			log.Printf("failed to receive messages on sub: %v, err: %v\n", subId, err)
+			return
+		}
+	}
+}
+
 //Translation layer section, this could be moved into separate package called translator acting as an anti-corruption layer
 
 type OrderedItem struct {
@@ -153,7 +221,7 @@ type Order struct {
 
 type OrderTranslator struct{}
 
-func (t *OrderTranslator) ToDomain(order *pb.Order) Order {
+func (t OrderTranslator) ToDomain(order *pb.Order) Order {
 	// Translate from pb.Order to models.Order
 	var items []OrderedItem
 	for _, i := range order.Items {
@@ -175,7 +243,7 @@ func (t *OrderTranslator) ToDomain(order *pb.Order) Order {
 	}
 }
 
-func (t *OrderTranslator) FromDomain(order Order) *pb.Order {
+func (t OrderTranslator) FromDomain(order Order) *pb.Order {
 	// Translate from models.Order to pb.Order
 	var items []*pb.OrderedItem
 	for _, i := range order.Items {

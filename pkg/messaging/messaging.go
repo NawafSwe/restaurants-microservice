@@ -3,9 +3,6 @@ package messaging
 import (
 	"context"
 	"fmt"
-	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
-	pb "github.com/nawafswe/warehouse-service/proto"
-	"google.golang.org/protobuf/proto"
 	"log"
 	"os"
 	"time"
@@ -110,66 +107,3 @@ func (p PUBSUB) GetTopic(ctx context.Context, topicId string) (*pubsub.Topic, er
 }
 
 // TODO: Move this into the use case to be considered as geographic saga + segregate messaging logic, like purly accessing p.C
-
-func (p PUBSUB) ReserveStockForOrderHandler(ctx context.Context, subId string, useCase interfaces.ItemsUseCase) {
-	// building context from parent
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
-	itemStockReservedTopic, err := p.GetTopic(ctx, "itemStockReserved")
-	if err != nil {
-		log.Fatalf(err.Error())
-	}
-	itemOutOfStockTopic, err := p.GetTopic(ctx, "itemOutOfStock")
-	if err != nil {
-		log.Fatalf(err.Error())
-	}
-	s := p.C.Subscription(subId)
-	if b, err := s.Exists(ctx); err != nil {
-		log.Printf("failed to get subscriber: %v, err: %v\n", subId, err)
-	} else if !b {
-		log.Printf("subscriber with id: %v is not found\n", subId)
-	} else {
-		log.Printf("Awaiting for messages for subId: %v\n", subId)
-		err := s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
-			var order pb.Order
-			err := proto.Unmarshal(msg.Data, &order)
-			if err != nil {
-				log.Printf("error ocurred while converting message to order message, err: %v\n", err)
-				msg.Nack()
-				return
-			}
-			log.Printf("order ---> %v\n", &order)
-			// execute use case to reserve item stock, passing items or sku
-			// update order status if succeed
-			log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
-			// checking the type of the error, if out of stock, then ack
-			if err := useCase.HandleOrderCreatedEvent(&order); err != nil {
-				log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
-				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
-				if err != nil {
-					log.Printf("faild to marshal order status message, err: %v\n", err)
-				}
-				itemOutOfStockTopic.Publish(ctx, &pubsub.Message{
-					Data: data,
-				})
-			} else {
-				log.Printf("order approved, all items can be supplied for order: %v \n", order.OrderId)
-				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Approved"})
-				if err != nil {
-					log.Printf("faild to marshal order status message, err: %v\n", err)
-				}
-				itemStockReservedTopic.Publish(ctx,
-					&pubsub.Message{
-						Data: data,
-					})
-			}
-			msg.Ack()
-
-		})
-		if err != nil {
-			// this will cancel the go routine
-			log.Printf("failed to receive messages on sub: %v, err: %v\n", subId, err)
-			return
-		}
-	}
-}

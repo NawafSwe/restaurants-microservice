@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"context"
 	"github.com/nawafswe/warehouse-service/internal/models"
 	pb "github.com/nawafswe/warehouse-service/proto"
 )
@@ -23,6 +24,7 @@ type ItemsUseCase interface {
 	DeleteItemById(id int64) error
 	GetItemsByIds(ids []int64) ([]models.Item, error)
 	HandleOrderCreatedEvent(order *pb.Order) error
+	ReserveStockForOrderHandler(ctx context.Context)
 }
 
 // type Messaging interface {

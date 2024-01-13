@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	itemsGrpc "github.com/nawafswe/warehouse-service/pkg/v1/handler/grpc"
 	"log"
 	"net"
 	"os"
@@ -13,7 +14,6 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/nawafswe/warehouse-service/internal/db"
 	"github.com/nawafswe/warehouse-service/pkg/messaging"
-	itemsGrpc "github.com/nawafswe/warehouse-service/pkg/v1/handler/grpc"
 	repo "github.com/nawafswe/warehouse-service/pkg/v1/repository"
 	"github.com/nawafswe/warehouse-service/pkg/v1/usecase"
 	"google.golang.org/grpc"
@@ -49,13 +49,12 @@ func main() {
 		log.Fatalf("failed to connect to db, err: %v\n", err)
 	}
 	// inject dependencies
-
-	itemsRepo := repo.New(dbConn)
-	itemsUseCase := usecase.New(itemsRepo)
-	itemsGrpc.New(s, itemsUseCase)
-
 	ps := messaging.New(os.Getenv("GOOGLE_PROJECT_ID"))
 	defer ps.C.Close()
+	itemsRepo := repo.New(dbConn)
+	itemsUseCase := usecase.New(itemsRepo, ps)
+	itemsGrpc.New(s, itemsUseCase)
+
 	// generate pub sub client
 	// messaging.SetUpPubSub(&ps)
 	var wg sync.WaitGroup
@@ -65,7 +64,7 @@ func main() {
 
 		defer wg.Done()
 		// start pulling messages
-		ps.ReserveStockForOrderHandler(ctx, "reserveItemStock", itemsUseCase)
+		itemsUseCase.ReserveStockForOrderHandler(ctx)
 	}()
 	go func() {
 		// stop google pub sub listeners
