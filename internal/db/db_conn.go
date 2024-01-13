@@ -2,6 +2,7 @@ package db
 
 import (
 	"fmt"
+	"log"
 	"os"
 
 	"github.com/nawafswe/warehouse-service/internal/models"
@@ -23,7 +24,9 @@ func InitDB() (*gorm.DB, error) {
 		password,
 	)
 	DB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
-	DB.AutoMigrate(models.Item{})
+	if err := DB.AutoMigrate(models.Item{}); err != nil {
+		log.Fatalf("failed to migrate db tables, err: %v", err)
+	}
 	if err != nil {
 		return nil, err
 	}
