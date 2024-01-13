@@ -16,7 +16,7 @@ type ItemRepoImpl struct {
 	db *gorm.DB
 }
 
-func New(db *gorm.DB) interfaces.ItemsRepo {
+func NewItemRepo(db *gorm.DB) interfaces.ItemsRepo {
 	return &ItemRepoImpl{db: db}
 }
 

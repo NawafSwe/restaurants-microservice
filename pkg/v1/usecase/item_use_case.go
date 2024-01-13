@@ -18,7 +18,7 @@ type ItemUseCaseImpl struct {
 	pubSubClient messaging.PUBSUB
 }
 
-func New(r interfaces.ItemsRepo, pubSubClient messaging.PUBSUB) interfaces.ItemsUseCase {
+func NewItemUseCase(r interfaces.ItemsRepo, pubSubClient messaging.PUBSUB) interfaces.ItemsUseCase {
 	return &ItemUseCaseImpl{repo: r, pubSubClient: pubSubClient}
 }
 

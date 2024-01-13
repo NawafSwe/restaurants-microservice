@@ -51,8 +51,8 @@ func main() {
 	// inject dependencies
 	ps := messaging.New(os.Getenv("GOOGLE_PROJECT_ID"))
 	defer ps.C.Close()
-	itemsRepo := repo.New(dbConn)
-	itemsUseCase := usecase.New(itemsRepo, ps)
+	itemsRepo := repo.NewItemRepo(dbConn)
+	itemsUseCase := usecase.NewItemUseCase(itemsRepo, ps)
 	itemsGrpc.New(s, itemsUseCase)
 
 	// generate pub sub client
