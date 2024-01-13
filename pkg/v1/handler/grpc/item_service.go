@@ -17,14 +17,14 @@ type ItemServer struct {
 	UseCase interfaces.ItemsUseCase
 }
 
-func New(s grpc.ServiceRegistrar, u interfaces.ItemsUseCase) {
+func NewItemService(s grpc.ServiceRegistrar, u interfaces.ItemsUseCase) {
 	srv := ItemServer{UseCase: u}
 	pb.RegisterItemInventoryServiceServer(s, &srv)
 
 }
 
 func (s *ItemServer) List(ctx context.Context, _ *emptypb.Empty) (*pb.ItemList, error) {
-	items, err := s.UseCase.ListItems()
+	items, err := s.UseCase.ListItems(ctx)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
@@ -37,7 +37,7 @@ func (s *ItemServer) List(ctx context.Context, _ *emptypb.Empty) (*pb.ItemList, 
 	return pbItems, nil
 }
 func (s *ItemServer) Create(ctx context.Context, in *pb.Item) (*pb.Item, error) {
-	item, err := s.UseCase.CreateItem(getItemFromGrpcRequest(in))
+	item, err := s.UseCase.CreateItem(ctx, getItemFromGrpcRequest(in))
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
@@ -45,14 +45,14 @@ func (s *ItemServer) Create(ctx context.Context, in *pb.Item) (*pb.Item, error) 
 }
 func (s *ItemServer) Update(ctx context.Context, in *pb.Item) (*pb.Item, error) {
 
-	i, err := s.UseCase.ReserveItemStock(in.Id, in.Quantity)
+	i, err := s.UseCase.ReserveItemStock(ctx, in.Id, in.Quantity)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return getItemFromItemModel(i), nil
 }
 func (s *ItemServer) Delete(ctx context.Context, in *pb.Item) (*emptypb.Empty, error) {
-	err := s.UseCase.DeleteItemById(in.Id)
+	err := s.UseCase.DeleteItemById(ctx, in.Id)
 
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
@@ -60,7 +60,7 @@ func (s *ItemServer) Delete(ctx context.Context, in *pb.Item) (*emptypb.Empty, e
 	return &emptypb.Empty{}, nil
 }
 func (s *ItemServer) Get(ctx context.Context, in *pb.ItemId) (*pb.Item, error) {
-	item, err := s.UseCase.GetItemById(in.Id)
+	item, err := s.UseCase.GetItemById(ctx, in.Id)
 
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())

@@ -20,7 +20,7 @@ func NewItemRepo(db *gorm.DB) interfaces.ItemsRepo {
 	return &ItemRepoImpl{db: db}
 }
 
-func (r *ItemRepoImpl) Create(i models.Item) (models.Item, error) {
+func (r *ItemRepoImpl) Create(ctx context.Context, i models.Item) (models.Item, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
 	tx := r.db.WithContext(ctx).Create(&i)
@@ -33,10 +33,10 @@ func (r *ItemRepoImpl) Create(i models.Item) (models.Item, error) {
 	}
 	return i, nil
 }
-func (r *ItemRepoImpl) Get(id int64) (models.Item, error) {
+func (r *ItemRepoImpl) Get(ctx context.Context, id int64) (models.Item, error) {
 
 	var item models.Item
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+	ctx, cancel := context.WithTimeout(ctx, time.Second*3)
 	defer cancel()
 
 	tx := r.db.WithContext(ctx).Find(&item, "id = ?", id)
@@ -50,9 +50,9 @@ func (r *ItemRepoImpl) Get(id int64) (models.Item, error) {
 	}
 	return item, nil
 }
-func (r *ItemRepoImpl) Update(id int64, i models.Item) (models.Item, error) {
+func (r *ItemRepoImpl) Update(ctx context.Context, id int64, i models.Item) (models.Item, error) {
 
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*1)
+	ctx, cancel := context.WithTimeout(ctx, time.Second*1)
 	defer cancel()
 	var updatedItem models.Item
 	tx := r.db.WithContext(ctx).Model(&updatedItem).Where("id = ?", id).Updates(models.Item{Quantity: i.Quantity})
@@ -68,8 +68,8 @@ func (r *ItemRepoImpl) Update(id int64, i models.Item) (models.Item, error) {
 	return updatedItem, nil
 
 }
-func (r *ItemRepoImpl) List() ([]models.Item, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*1)
+func (r *ItemRepoImpl) List(ctx context.Context) ([]models.Item, error) {
+	ctx, cancel := context.WithTimeout(ctx, time.Second*1)
 	defer cancel()
 
 	var items []models.Item
@@ -80,8 +80,8 @@ func (r *ItemRepoImpl) List() ([]models.Item, error) {
 	return items, nil
 }
 
-func (r *ItemRepoImpl) Delete(id int64) error {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*1)
+func (r *ItemRepoImpl) Delete(ctx context.Context, id int64) error {
+	ctx, cancel := context.WithTimeout(ctx, time.Second*1)
 	defer cancel()
 	var item models.Item
 	tx := r.db.WithContext(ctx).Delete(&item, "id = ?", id)
@@ -96,8 +96,8 @@ func (r *ItemRepoImpl) Delete(id int64) error {
 	return nil
 }
 
-func (r *ItemRepoImpl) GetItemsByIds(ids []int64) ([]models.Item, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+func (r *ItemRepoImpl) GetItemsByIds(ctx context.Context, ids []int64) ([]models.Item, error) {
+	ctx, cancel := context.WithTimeout(ctx, time.Second*3)
 	defer cancel()
 
 	var items []models.Item
