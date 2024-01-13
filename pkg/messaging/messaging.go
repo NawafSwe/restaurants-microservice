@@ -105,5 +105,14 @@ func (p PUBSUB) GetTopic(ctx context.Context, topicId string) (*pubsub.Topic, er
 	}
 	return t, nil
 }
-
-// TODO: Move this into the use case to be considered as geographic saga + segregate messaging logic, like purly accessing p.C
+func (p PUBSUB) GetSubscription(ctx context.Context, id string) (*pubsub.Subscription, error) {
+	ctx, cancel := context.WithTimeout(ctx, time.Second*3)
+	defer cancel()
+	s := p.C.Subscription(id)
+	if b, err := s.Exists(ctx); err != nil {
+		return nil, fmt.Errorf("failed to get subscription, err: %w", err)
+	} else if !b {
+		return nil, fmt.Errorf("subscription:%v not found", id)
+	}
+	return s, nil
+}

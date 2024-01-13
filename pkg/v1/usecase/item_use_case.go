@@ -152,56 +152,56 @@ func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
 	if err != nil {
 		log.Fatalf(err.Error())
 	}
-	s := u.pubSubClient.C.Subscription(subId)
-	if b, err := s.Exists(ctx); err != nil {
+	s, err := u.pubSubClient.GetSubscription(ctx, subId)
+	if err != nil {
 		log.Printf("failed to get subscriber: %v, err: %v\n", subId, err)
-	} else if !b {
-		log.Printf("subscriber with id: %v is not found\n", subId)
-	} else {
-		translator := OrderTranslator{}
-		log.Printf("Awaiting for messages for subId: %v\n", subId)
-		err := s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
-			var order pb.Order
-			err := proto.Unmarshal(msg.Data, &order)
-			if err != nil {
-				log.Printf("error ocurred while converting message to order message, err: %v\n", err)
-				msg.Nack()
-				return
-			}
-			log.Printf("order ---> %v\n", &order)
-			// execute use case to reserve item stock, passing items or sku
-			// update order status if succeed
-			log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
-			// checking the type of the error, if out of stock, then ack
-			if err := u.HandleOrderCreatedEvent(ctx, translator.ToDomain(&order)); err != nil {
-				log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
-				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
-				if err != nil {
-					log.Printf("faild to marshal order status message, err: %v\n", err)
-				}
-				itemOutOfStockTopic.Publish(ctx, &pubsub.Message{
-					Data: data,
-				})
-			} else {
-				log.Printf("order approved, all items can be supplied for order: %v \n", order.OrderId)
-				data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Approved"})
-				if err != nil {
-					log.Printf("faild to marshal order status message, err: %v\n", err)
-				}
-				itemStockReservedTopic.Publish(ctx,
-					&pubsub.Message{
-						Data: data,
-					})
-			}
-			msg.Ack()
+		return
+	}
 
-		})
+	translator := OrderTranslator{}
+	log.Printf("Awaiting for messages for subId: %v\n", subId)
+	err = s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
+		var order pb.Order
+		err := proto.Unmarshal(msg.Data, &order)
 		if err != nil {
-			// this will cancel the go routine
-			log.Printf("failed to receive messages on sub: %v, err: %v\n", subId, err)
+			log.Printf("error ocurred while converting message to order message, err: %v\n", err)
+			msg.Nack()
 			return
 		}
+		log.Printf("order ---> %v\n", &order)
+		// execute use case to reserve item stock, passing items or sku
+		// update order status if succeed
+		log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
+		// checking the type of the error, if out of stock, then ack
+		if err := u.HandleOrderCreatedEvent(ctx, translator.ToDomain(&order)); err != nil {
+			log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
+			data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
+			if err != nil {
+				log.Printf("faild to marshal order status message, err: %v\n", err)
+			}
+			itemOutOfStockTopic.Publish(ctx, &pubsub.Message{
+				Data: data,
+			})
+		} else {
+			log.Printf("order approved, all items can be supplied for order: %v \n", order.OrderId)
+			data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Approved"})
+			if err != nil {
+				log.Printf("faild to marshal order status message, err: %v\n", err)
+			}
+			itemStockReservedTopic.Publish(ctx,
+				&pubsub.Message{
+					Data: data,
+				})
+		}
+		msg.Ack()
+
+	})
+	if err != nil {
+		// this will cancel the go routine
+		log.Printf("failed to receive messages on sub: %v, err: %v\n", subId, err)
+		return
 	}
+
 }
 
 //Translation layer section, this could be moved into separate package called translator acting as an anti-corruption layer
