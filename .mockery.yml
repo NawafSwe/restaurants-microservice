@@ -1,0 +1,17 @@
+with-expecter: true
+packages:
+  github.com/nawafswe/warehouse-service/pkg/v1:
+    # place your package-specific config here
+    config:
+    interfaces:
+      # select the interfaces you want mocked
+      ItemRepo:
+      # Modify package-level config for this specific interface (if applicable)
+      #        config:
+
+      ItemUseCase:
+
+  github.com/nawafswe/warehouse-service/pkg/messaging:
+    config:
+    interfaces:
+      MessageService:
