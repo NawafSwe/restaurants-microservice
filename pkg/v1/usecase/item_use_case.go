@@ -41,7 +41,7 @@ func (u ItemUseCaseImpl) ReserveItemStock(ctx context.Context, itemId int64, qua
 	i, err := u.repo.Update(ctx, itemId, models.Item{Quantity: foundItem.Quantity - quantity})
 
 	if err != nil {
-		return i, err
+		return models.Item{}, err
 	}
 	return i, nil
 }
@@ -72,7 +72,7 @@ func (u ItemUseCaseImpl) CreateItem(ctx context.Context, i models.Item) (models.
 
 	createdItem, err := u.repo.Create(ctx, i)
 	if err != nil {
-		return i, err
+		return models.Item{}, err
 	}
 	return createdItem, nil
 }
@@ -80,7 +80,7 @@ func (u ItemUseCaseImpl) GetItemById(ctx context.Context, id int64) (models.Item
 	item, err := u.repo.Get(ctx, id)
 
 	if err != nil {
-		return item, err
+		return models.Item{}, err
 	}
 
 	return item, nil
@@ -93,7 +93,7 @@ func (u ItemUseCaseImpl) DeleteItemById(ctx context.Context, id int64) error {
 func (u ItemUseCaseImpl) GetItemsByIds(ctx context.Context, ids []int64) ([]models.Item, error) {
 	items, err := u.repo.GetItemsByIds(ctx, ids)
 	if err != nil {
-		return items, err
+		return []models.Item{}, err
 	}
 	return items, nil
 }
