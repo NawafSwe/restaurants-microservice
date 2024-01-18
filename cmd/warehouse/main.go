@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cloud.google.com/go/pubsub"
 	"context"
 	"flag"
 	"fmt"
@@ -52,12 +51,16 @@ func main() {
 	// inject dependencies
 	ps := messaging.New(os.Getenv("GOOGLE_PROJECT_ID"))
 	// on main exist make sure to prevent resources leaks and close the connection of pubsub client
-	defer func(C *pubsub.Client) {
-		err := C.Close()
-		if err != nil {
-
+	defer func(C messaging.MessageService) {
+		if v, ok := ps.(messaging.MessageServiceImpl); ok {
+			err := v.C.Close()
+			if err != nil {
+				log.Printf("failed to disconnect from google pubsub")
+			}
+			return
 		}
-	}(ps.C)
+		log.Printf("recieved message service is not kind of google pubsub")
+	}(ps)
 	itemsRepo := repo.NewItemRepo(dbConn)
 	itemsUseCase := usecase.NewItemUseCase(itemsRepo, ps)
 	itemsGrpc.NewItemService(s, itemsUseCase)

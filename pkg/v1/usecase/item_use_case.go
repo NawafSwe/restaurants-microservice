@@ -16,10 +16,10 @@ import (
 
 type ItemUseCaseImpl struct {
 	repo         interfaces.ItemsRepo
-	pubSubClient messaging.PUBSUB
+	pubSubClient messaging.MessageService
 }
 
-func NewItemUseCase(r interfaces.ItemsRepo, pubSubClient messaging.PUBSUB) interfaces.ItemsUseCase {
+func NewItemUseCase(r interfaces.ItemsRepo, pubSubClient messaging.MessageService) interfaces.ItemsUseCase {
 	return &ItemUseCaseImpl{repo: r, pubSubClient: pubSubClient}
 }
 
