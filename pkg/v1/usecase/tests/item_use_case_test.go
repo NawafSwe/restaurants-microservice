@@ -18,12 +18,9 @@ import (
 //ReserveItemStock(ctx context.Context, itemId int64, quantity int64) (models.Item, error)
 //ListItems(ctx context.Context) ([]models.Item, error)
 //ReleaseItemStock(ctx context.Context, itemId int64, quantity int64) (bool, error)
-//CreateItem(ctx context.Context, i models.Item) (models.Item, error)
 //GetItemById(ctx context.Context, id int64) (models.Item, error)
 //DeleteItemById(ctx context.Context, id int64) error
 //GetItemsByIds(ctx context.Context, ids []int64) ([]models.Item, error)
-//HandleOrderCreatedEvent(ctx context.Context, order external.Order) (err error)
-//ReserveStockForOrderHandler(ctx context.Context)
 
 func TestCreateItemsUseCase(t *testing.T) {
 	tests := map[string]struct {
