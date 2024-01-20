@@ -6,6 +6,7 @@ import (
 	"github.com/nawafswe/warehouse-service/internal/models"
 	messagingMocks "github.com/nawafswe/warehouse-service/mocks/github.com/nawafswe/warehouse-service/pkg/messaging"
 	itemsMocks "github.com/nawafswe/warehouse-service/mocks/github.com/nawafswe/warehouse-service/pkg/v1"
+	"github.com/nawafswe/warehouse-service/pkg/v1/external"
 	useCases "github.com/nawafswe/warehouse-service/pkg/v1/usecase"
 	"github.com/stretchr/testify/mock"
 	"gorm.io/gorm"
@@ -13,7 +14,7 @@ import (
 )
 
 // test use cases
-
+// TODO: I will integrate with order service to pull items info.
 //ReserveItemStock(ctx context.Context, itemId int64, quantity int64) (models.Item, error)
 //ListItems(ctx context.Context) ([]models.Item, error)
 //ReleaseItemStock(ctx context.Context, itemId int64, quantity int64) (bool, error)
@@ -21,7 +22,7 @@ import (
 //GetItemById(ctx context.Context, id int64) (models.Item, error)
 //DeleteItemById(ctx context.Context, id int64) error
 //GetItemsByIds(ctx context.Context, ids []int64) ([]models.Item, error)
-//HandleOrderCreatedEvent(ctx context.Context, order external.Order) error
+//HandleOrderCreatedEvent(ctx context.Context, order external.Order) (err error)
 //ReserveStockForOrderHandler(ctx context.Context)
 
 func TestCreateItemsUseCase(t *testing.T) {
@@ -125,6 +126,56 @@ func TestReserveItemStockUseCase(t *testing.T) {
 			if item != test.ExpectedResult {
 				t.Errorf("expected item %v, but got %v", test.ExpectedResult, item)
 			}
+		})
+	}
+}
+
+func TestHandleOrderCreatedUseCase(t *testing.T) {
+	tests := map[string]struct {
+		Description string
+		Input       external.Order
+		ExpectedErr error
+	}{
+		"SuccessfullyReserveStocksAndApproveOrder": {
+			Description: "Should approve order and reserve item stocks",
+			Input: external.Order{
+				Id:         int64(1),
+				CustomerId: int64(1),
+				Status:     "New",
+				GrandTotal: 10,
+				Items: []external.OrderedItem{
+					{
+						OrderedItemId:   1,
+						Price:           10,
+						OrderedQuantity: 1,
+						Sku:             "pepsi",
+					},
+				},
+			},
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			itemsRepoMock := itemsMocks.NewMockItemsRepo(t)
+			messageMocks := messagingMocks.NewMockMessageService(t)
+			itemsUseCase := useCases.NewItemUseCase(itemsRepoMock, messageMocks)
+			if test.ExpectedErr == nil {
+				item := models.Item{Model: gorm.Model{ID: 1}, Quantity: 10, Price: 10, Sku: "pepsi"}
+				itemsRepoMock.On("GetItemsByIds", mock.Anything, []int64{1}).Return([]models.Item{item}, nil)
+				itemsRepoMock.On("Get", mock.Anything, int64(1)).Return(item, nil)
+				messageMocks.On("PublishAsync", mock.Anything, "itemStockReserved", mock.Anything).Return(nil)
+				updatedItem := item
+				updatedItem.Quantity -= int64(test.Input.Items[0].OrderedQuantity)
+				itemsRepoMock.On("Update", mock.Anything, int64(1), models.Item{Quantity: updatedItem.Quantity}).Return(updatedItem, nil)
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			err := itemsUseCase.HandleOrderCreatedEvent(ctx, test.Input)
+			if !errors.Is(err, test.ExpectedErr) {
+				t.Errorf("expected err is %v, but got %v", test.ExpectedErr, err)
+			}
+
 		})
 	}
 }
