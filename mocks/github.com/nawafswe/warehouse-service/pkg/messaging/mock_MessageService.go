@@ -5,6 +5,8 @@ package messaging
 import (
 	context "context"
 
+	internalpubsub "cloud.google.com/go/pubsub"
+
 	mock "github.com/stretchr/testify/mock"
 
 	pubsub "cloud.google.com/go/pubsub"
@@ -253,6 +255,41 @@ func (_c *MockMessageService_GetTopic_Call) Return(_a0 *pubsub.Topic, _a1 error)
 }
 
 func (_c *MockMessageService_GetTopic_Call) RunAndReturn(run func(context.Context, string) (*pubsub.Topic, error)) *MockMessageService_GetTopic_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// PublishAsync provides a mock function with given fields: ctx, topicId, msg
+func (_m *MockMessageService) PublishAsync(ctx context.Context, topicId string, msg *internalpubsub.Message) {
+	_m.Called(ctx, topicId, msg)
+}
+
+// MockMessageService_PublishAsync_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'PublishAsync'
+type MockMessageService_PublishAsync_Call struct {
+	*mock.Call
+}
+
+// PublishAsync is a helper method to define mock.On call
+//   - ctx context.Context
+//   - topicId string
+//   - msg *internalpubsub.Message
+func (_e *MockMessageService_Expecter) PublishAsync(ctx interface{}, topicId interface{}, msg interface{}) *MockMessageService_PublishAsync_Call {
+	return &MockMessageService_PublishAsync_Call{Call: _e.mock.On("PublishAsync", ctx, topicId, msg)}
+}
+
+func (_c *MockMessageService_PublishAsync_Call) Run(run func(ctx context.Context, topicId string, msg *internalpubsub.Message)) *MockMessageService_PublishAsync_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(context.Context), args[1].(string), args[2].(*internalpubsub.Message))
+	})
+	return _c
+}
+
+func (_c *MockMessageService_PublishAsync_Call) Return() *MockMessageService_PublishAsync_Call {
+	_c.Call.Return()
+	return _c
+}
+
+func (_c *MockMessageService_PublishAsync_Call) RunAndReturn(run func(context.Context, string, *internalpubsub.Message)) *MockMessageService_PublishAsync_Call {
 	_c.Call.Return(run)
 	return _c
 }
