@@ -98,7 +98,15 @@ func (u ItemUseCaseImpl) GetItemsByIds(ctx context.Context, ids []int64) ([]mode
 	return items, nil
 }
 
-func (u ItemUseCaseImpl) HandleOrderCreatedEvent(ctx context.Context, order external.Order) error {
+func (u ItemUseCaseImpl) HandleOrderCreatedEvent(ctx context.Context, order external.Order) (err error) {
+	// on exit of function, published the process
+	defer func() {
+		if err == nil {
+			u.PublishOrderApproved(ctx, order)
+		} else {
+			u.PublishOrderRejected(ctx, order)
+		}
+	}()
 	translator := OrderTranslator{}
 	o := translator.FromDomain(order)
 	var ids []int64
@@ -124,7 +132,8 @@ func (u ItemUseCaseImpl) HandleOrderCreatedEvent(ctx context.Context, order exte
 	}
 	for _, i := range items {
 		if v, ok := orderedQuantitiesMap[int64(i.ID)]; v > i.Quantity || !ok {
-			return fmt.Errorf("ordered quantity for item with id: %v, and sku: %v, cannot be supplied, avialibale quantity is %v", i.ID, i.Sku, i.Quantity)
+			err = fmt.Errorf("ordered quantity for item with id: %v, and sku: %v, cannot be supplied, avialibale quantity is %v", i.ID, i.Sku, i.Quantity)
+			return err
 		}
 
 	}
@@ -132,26 +141,37 @@ func (u ItemUseCaseImpl) HandleOrderCreatedEvent(ctx context.Context, order exte
 	for k, v := range orderedQuantitiesMap {
 		_, err := u.ReserveItemStock(ctx, k, v)
 		if err != nil {
-			return fmt.Errorf("err occured while reserving stock for itemId:%v, %w", k, err)
+			err = fmt.Errorf("err occured while reserving stock for itemId:%v, %w", k, err)
+			return err
 		}
 	}
 	return nil
 
 }
+func (u ItemUseCaseImpl) PublishOrderApproved(ctx context.Context, order external.Order) {
+	data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.Id, Status: "Approved"})
+	if err != nil {
+		log.Printf("faild to marshal order status message, err: %v\n", err)
+	}
+	u.pubSubClient.PublishAsync(ctx, "itemStockReserved", &pubsub.Message{
+		Data: data,
+	})
+}
 
+func (u ItemUseCaseImpl) PublishOrderRejected(ctx context.Context, order external.Order) {
+	data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.Id, Status: "Rejected"})
+	if err != nil {
+		log.Printf("faild to marshal order status message, err: %v\n", err)
+	}
+	u.pubSubClient.PublishAsync(ctx, "itemOutOfStock", &pubsub.Message{
+		Data: data,
+	})
+}
 func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
 	// building context from parent
 	subId := "reserveItemStock"
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	itemStockReservedTopic, err := u.pubSubClient.GetTopic(ctx, "itemStockReserved")
-	if err != nil {
-		log.Fatalf(err.Error())
-	}
-	itemOutOfStockTopic, err := u.pubSubClient.GetTopic(ctx, "itemOutOfStock")
-	if err != nil {
-		log.Fatalf(err.Error())
-	}
 	s, err := u.pubSubClient.GetSubscription(ctx, subId)
 	if err != nil {
 		log.Printf("failed to get subscriber: %v, err: %v\n", subId, err)
@@ -175,23 +195,8 @@ func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
 		// checking the type of the error, if out of stock, then ack
 		if err := u.HandleOrderCreatedEvent(ctx, translator.ToDomain(&order)); err != nil {
 			log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
-			data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Rejected"})
-			if err != nil {
-				log.Printf("faild to marshal order status message, err: %v\n", err)
-			}
-			itemOutOfStockTopic.Publish(ctx, &pubsub.Message{
-				Data: data,
-			})
 		} else {
 			log.Printf("order approved, all items can be supplied for order: %v \n", order.OrderId)
-			data, err := proto.Marshal(&pb.OrderStatus{OrderId: order.OrderId, Status: "Approved"})
-			if err != nil {
-				log.Printf("faild to marshal order status message, err: %v\n", err)
-			}
-			itemStockReservedTopic.Publish(ctx,
-				&pubsub.Message{
-					Data: data,
-				})
 		}
 		msg.Ack()
 
