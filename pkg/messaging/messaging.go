@@ -11,7 +11,11 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+type MessageSender interface {
+	PublishAsync(ctx context.Context, topicId string, msg *pubsub.Message)
+}
 type MessageService interface {
+	MessageSender
 	CreateSub(id string, topic *pubsub.Topic)
 	CreateTopic(topic string) *pubsub.Topic
 	GetSubscription(ctx context.Context, id string) (*pubsub.Subscription, error)
@@ -122,4 +126,26 @@ func (m MessageServiceImpl) GetSubscription(ctx context.Context, id string) (*pu
 		return nil, fmt.Errorf("subscription:%v not found", id)
 	}
 	return s, nil
+}
+
+func (m MessageServiceImpl) PublishAsync(ctx context.Context, topicId string, msg *pubsub.Message) {
+
+	t, err := m.GetTopic(ctx, topicId)
+	if err != nil {
+		log.Printf("failed to get topic %s, err: %v", topicId, err)
+		return
+	}
+
+	topicCtx := context.WithValue(context.Background(), "topicId", topicId)
+	msgCtx := context.WithValue(topicCtx, "messageId", msg.ID)
+	ctx, cancel := context.WithTimeout(msgCtx, 3*time.Second)
+	publishResult := t.Publish(ctx, msg)
+	go func() {
+		defer cancel()
+		if srvId, err := publishResult.Get(ctx); err != nil {
+			log.Printf("failed to publish message with id %v, err: %v, srvId: %v", msg.ID, err, srvId)
+			return
+		}
+	}()
+
 }
