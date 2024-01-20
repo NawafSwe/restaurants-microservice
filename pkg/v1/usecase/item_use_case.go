@@ -111,7 +111,6 @@ func (u ItemUseCaseImpl) HandleOrderCreatedEvent(ctx context.Context, order exte
 	o := translator.FromDomain(order)
 	var ids []int64
 	for _, i := range o.Items {
-		log.Printf("orderedItemId: %v \n", i.OrderedItemId)
 		ids = append(ids, i.OrderedItemId)
 	}
 
