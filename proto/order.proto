@@ -5,7 +5,7 @@ package orders;
 option go_package = "github.com/nawafswe/warehouse-service/proto";
 
 import "ordered_item.proto";
-
+import "google/protobuf/empty.proto";
 message Order {
 
   int64 order_id = 1;
@@ -20,4 +20,8 @@ message OrderStatus {
   int64 order_id = 1;
   string status = 2;
 
+}
+
+service OrderService{
+  rpc ChangeOrderStatus(OrderStatus) returns (google.protobuf.Empty);
 }
