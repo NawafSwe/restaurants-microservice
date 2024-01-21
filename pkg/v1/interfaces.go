@@ -26,7 +26,3 @@ type ItemsUseCase interface {
 	HandleOrderCreatedEvent(ctx context.Context, order external.Order) error
 	ReserveStockForOrderHandler(ctx context.Context)
 }
-
-// type Messaging interface {
-
-// }
