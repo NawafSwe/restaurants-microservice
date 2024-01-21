@@ -154,6 +154,7 @@ func (u ItemUseCaseImpl) PublishOrderApproved(ctx context.Context, order externa
 	}
 	u.pubSubClient.PublishAsync(ctx, "itemStockReserved", &pubsub.Message{
 		Data: data,
+		//Attributes: map[string]string{"correlation-id": ctx.Value("correlation-id")},
 	})
 }
 
@@ -190,7 +191,9 @@ func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
 		log.Printf("order ---> %v\n", &order)
 		// execute use case to reserve item stock, passing items or sku
 		// update order status if succeed
-		log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.ID)
+		log.Printf("Message received from subscriber: %v, msgId: %v\n, handling stocks...", subId, msg.Attributes["correlation-id"])
+		msgId := msg.Attributes["correlation-id"]
+		ctx = context.WithValue(ctx, "correlation-id", msgId)
 		// checking the type of the error, if out of stock, then ack
 		if err := u.HandleOrderCreatedEvent(ctx, translator.ToDomain(&order)); err != nil {
 			log.Printf("failed to handle order created event and reserve stocks, err: %v\n", err)
