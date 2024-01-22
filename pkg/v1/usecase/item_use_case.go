@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nawafswe/warehouse-service/contextWrapper"
 	"github.com/nawafswe/warehouse-service/internal/models"
 	"github.com/nawafswe/warehouse-service/pkg/messaging"
 	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
@@ -152,9 +153,18 @@ func (u ItemUseCaseImpl) PublishOrderApproved(ctx context.Context, order externa
 	if err != nil {
 		log.Printf("faild to marshal order status message, err: %v\n", err)
 	}
+
+	msgId, ok := ctx.Value("correlation-id").(string)
+	if !ok {
+		ctx = contextWrapper.CorrelationId(ctx)
+		msgId = ctx.Value("correlation-id").(string)
+	}
 	u.pubSubClient.PublishAsync(ctx, "itemStockReserved", &pubsub.Message{
 		Data: data,
-		//Attributes: map[string]string{"correlation-id": ctx.Value("correlation-id")},
+		Attributes: map[string]string{
+			"correlation-id": msgId,
+			"service":        "warehouse-2",
+		},
 	})
 }
 
@@ -163,8 +173,19 @@ func (u ItemUseCaseImpl) PublishOrderRejected(ctx context.Context, order externa
 	if err != nil {
 		log.Printf("faild to marshal order status message, err: %v\n", err)
 	}
+	// definitely need to create unwrap function to extract info from ctx such as correlation id
+	msgId, ok := ctx.Value("correlation-id").(string)
+	if !ok {
+		// maybe logging what went wrong here
+		ctx = contextWrapper.CorrelationId(ctx)
+		msgId = ctx.Value("correlation-id").(string)
+	}
 	u.pubSubClient.PublishAsync(ctx, "itemOutOfStock", &pubsub.Message{
 		Data: data,
+		Attributes: map[string]string{
+			"correlation-id": msgId,
+			"service":        "warehouse-2",
+		},
 	})
 }
 func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
