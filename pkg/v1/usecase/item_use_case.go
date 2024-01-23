@@ -163,7 +163,8 @@ func (u ItemUseCaseImpl) PublishOrderApproved(ctx context.Context, order externa
 		Data: data,
 		Attributes: map[string]string{
 			"correlation-id": msgId,
-			"service":        "warehouse-2",
+			"service":        "restaurants",
+			"host":           "localhost",
 		},
 	})
 }
@@ -184,7 +185,8 @@ func (u ItemUseCaseImpl) PublishOrderRejected(ctx context.Context, order externa
 		Data: data,
 		Attributes: map[string]string{
 			"correlation-id": msgId,
-			"service":        "warehouse-2",
+			"service":        "restaurants",
+			"host":           "localhost",
 		},
 	})
 }
