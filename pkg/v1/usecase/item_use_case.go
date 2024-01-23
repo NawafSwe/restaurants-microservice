@@ -159,7 +159,7 @@ func (u ItemUseCaseImpl) PublishOrderApproved(ctx context.Context, order externa
 		ctx = contextWrapper.CorrelationId(ctx)
 		msgId = ctx.Value("correlation-id").(string)
 	}
-	u.pubSubClient.PublishAsync(ctx, "itemStockReserved", &pubsub.Message{
+	u.pubSubClient.PublishAsync(ctx, "orderApproved", &pubsub.Message{
 		Data: data,
 		Attributes: map[string]string{
 			"correlation-id": msgId,
@@ -181,7 +181,7 @@ func (u ItemUseCaseImpl) PublishOrderRejected(ctx context.Context, order externa
 		ctx = contextWrapper.CorrelationId(ctx)
 		msgId = ctx.Value("correlation-id").(string)
 	}
-	u.pubSubClient.PublishAsync(ctx, "itemOutOfStock", &pubsub.Message{
+	u.pubSubClient.PublishAsync(ctx, "orderRejected", &pubsub.Message{
 		Data: data,
 		Attributes: map[string]string{
 			"correlation-id": msgId,
@@ -192,7 +192,7 @@ func (u ItemUseCaseImpl) PublishOrderRejected(ctx context.Context, order externa
 }
 func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
 	// building context from parent
-	subId := "reserveItemStock"
+	subId := "approveOrder"
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	s, err := u.pubSubClient.GetSubscription(ctx, subId)

@@ -161,7 +161,7 @@ func TestHandleOrderCreatedUseCase(t *testing.T) {
 				item := models.Item{Model: gorm.Model{ID: 1}, Quantity: 10, Price: 10, Sku: "pepsi"}
 				itemsRepoMock.On("GetItemsByIds", mock.Anything, []int64{1}).Return([]models.Item{item}, nil)
 				itemsRepoMock.On("Get", mock.Anything, int64(1)).Return(item, nil)
-				messageMocks.On("PublishAsync", mock.Anything, "itemStockReserved", mock.Anything).Return(nil)
+				messageMocks.On("PublishAsync", mock.Anything, "orderApproved", mock.Anything).Return(nil)
 				updatedItem := item
 				updatedItem.Quantity -= int64(test.Input.Items[0].OrderedQuantity)
 				itemsRepoMock.On("Update", mock.Anything, int64(1), models.Item{Quantity: updatedItem.Quantity}).Return(updatedItem, nil)
