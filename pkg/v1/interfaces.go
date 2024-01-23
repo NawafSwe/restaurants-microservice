@@ -2,8 +2,8 @@ package v1
 
 import (
 	"context"
-	"github.com/nawafswe/warehouse-service/internal/models"
-	"github.com/nawafswe/warehouse-service/pkg/v1/external"
+	"github.com/nawafswe/restaurants-service/internal/models"
+	"github.com/nawafswe/restaurants-service/pkg/v1/external"
 )
 
 type ItemsRepo interface {

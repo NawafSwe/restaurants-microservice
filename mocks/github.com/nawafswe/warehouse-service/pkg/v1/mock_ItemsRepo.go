@@ -5,7 +5,7 @@ package v1
 import (
 	context "context"
 
-	models "github.com/nawafswe/warehouse-service/internal/models"
+	models "github.com/nawafswe/restaurants-service/internal/models"
 	mock "github.com/stretchr/testify/mock"
 )
 

@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/nawafswe/warehouse-service/internal/models"
+	"github.com/nawafswe/restaurants-service/internal/models"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )

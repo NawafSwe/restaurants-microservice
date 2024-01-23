@@ -4,7 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	itemsGrpc "github.com/nawafswe/warehouse-service/pkg/v1/handler/grpc"
+	itemsGrpc "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
 	"log"
 	"net"
 	"os"
@@ -12,10 +12,10 @@ import (
 	"sync"
 
 	"github.com/joho/godotenv"
-	"github.com/nawafswe/warehouse-service/internal/db"
-	"github.com/nawafswe/warehouse-service/pkg/messaging"
-	repo "github.com/nawafswe/warehouse-service/pkg/v1/repository"
-	"github.com/nawafswe/warehouse-service/pkg/v1/usecase"
+	"github.com/nawafswe/restaurants-service/internal/db"
+	"github.com/nawafswe/restaurants-service/pkg/messaging"
+	repo "github.com/nawafswe/restaurants-service/pkg/v1/repository"
+	"github.com/nawafswe/restaurants-service/pkg/v1/usecase"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 )

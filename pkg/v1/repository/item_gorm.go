@@ -7,8 +7,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/nawafswe/warehouse-service/internal/models"
-	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
+	"github.com/nawafswe/restaurants-service/internal/models"
+	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 	"gorm.io/gorm"
 )
 

@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package orders;
 
-option go_package = "github.com/nawafswe/warehouse-service/proto";
+option go_package = "github.com/nawafswe/restaurants-service/proto";
 
 import "ordered_item.proto";
 import "google/protobuf/empty.proto";

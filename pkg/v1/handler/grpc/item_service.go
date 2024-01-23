@@ -2,11 +2,11 @@ package grpc
 
 import (
 	"context"
-	"github.com/nawafswe/warehouse-service/contextWrapper"
+	"github.com/nawafswe/restaurants-service/contextWrapper"
 
-	"github.com/nawafswe/warehouse-service/internal/models"
-	interfaces "github.com/nawafswe/warehouse-service/pkg/v1"
-	pb "github.com/nawafswe/warehouse-service/proto"
+	"github.com/nawafswe/restaurants-service/internal/models"
+	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
+	pb "github.com/nawafswe/restaurants-service/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

@@ -1,6 +1,6 @@
 with-expecter: true
 packages:
-  github.com/nawafswe/warehouse-service/pkg/v1:
+  github.com/nawafswe/restaurants-service/pkg/v1:
     # place your package-specific config here
     config:
     interfaces:
@@ -11,7 +11,7 @@ packages:
 
       ItemsUseCase:
 
-  github.com/nawafswe/warehouse-service/pkg/messaging:
+  github.com/nawafswe/restaurants-service/pkg/messaging:
     config:
     interfaces:
       MessageService:

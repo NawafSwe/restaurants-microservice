@@ -1,4 +1,4 @@
-module github.com/nawafswe/warehouse-service
+module github.com/nawafswe/restaurants-service
 
 go 1.21.1
 

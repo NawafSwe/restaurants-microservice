@@ -1,6 +1,6 @@
 BIN_DIR = bin
 PROTO_DIR = proto
-SERVER_DIR = cmd/warehouse
+SERVER_DIR = cmd/restaurants
 CLIENT_DIR = client
 
 ifeq ($(OS), Windows_NT)
@@ -14,18 +14,18 @@ endif
 PACKAGE = $(shell head -1 go.mod | awk '{print $$2}')
 
 .DEFAULT_GOAL := help
-.PHONY: help proto clean clean_warehouse build about
+.PHONY: help proto clean clean_restaurants build about
 
 
 build:
 	@${CHECK_DIR_CMD}
 	protoc -I${PROTO_DIR} --go_opt=module=${PACKAGE} --go_out=. --go-grpc_opt=module=${PACKAGE} --go-grpc_out=. ${PROTO_DIR}/*.proto
-	go build -o ${BIN_DIR}/cmd/warehouse ./${SERVER_DIR}
+	go build -o ${BIN_DIR}/cmd/restaurants ./${SERVER_DIR}
 	go build -o ${BIN_DIR}/${CLIENT_DIR}/${CLIENT_BIN} ./${CLIENT_DIR}
 
 
 
-clean_warehouse: ## Clean generated files for warehouse
+clean_restaurants: ## Clean generated files for restaurants
 	${RM_F_CMD} ${PROTO_DIR}/*.pb.go
 
 about: ## Display info related to the build
