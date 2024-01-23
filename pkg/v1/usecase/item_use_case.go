@@ -192,7 +192,7 @@ func (u ItemUseCaseImpl) PublishOrderRejected(ctx context.Context, order externa
 }
 func (u ItemUseCaseImpl) ReserveStockForOrderHandler(ctx context.Context) {
 	// building context from parent
-	subId := "approveOrder"
+	subId := "createOrderRequest"
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	s, err := u.pubSubClient.GetSubscription(ctx, subId)
