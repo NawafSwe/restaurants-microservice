@@ -8,4 +8,5 @@ type MenuItem struct {
 	Quantity     int64
 	Sku          string
 	Price        float64
+	IsAvailable  bool
 }
