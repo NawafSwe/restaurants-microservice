@@ -23,7 +23,7 @@ const _ = grpc.SupportPackageIsVersion7
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type MenuItemServiceClient interface {
-	List(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error)
+	List(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItemList, error)
 	Create(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
 	Update(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
 	Delete(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*emptypb.Empty, error)
@@ -38,8 +38,8 @@ func NewMenuItemServiceClient(cc grpc.ClientConnInterface) MenuItemServiceClient
 	return &menuItemServiceClient{cc}
 }
 
-func (c *menuItemServiceClient) List(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error) {
-	out := new(MenuItem)
+func (c *menuItemServiceClient) List(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItemList, error) {
+	out := new(MenuItemList)
 	err := c.cc.Invoke(ctx, "/restaurants.MenuItemService/List", in, out, opts...)
 	if err != nil {
 		return nil, err
@@ -87,7 +87,7 @@ func (c *menuItemServiceClient) Get(ctx context.Context, in *MenuItemId, opts ..
 // All implementations must embed UnimplementedMenuItemServiceServer
 // for forward compatibility
 type MenuItemServiceServer interface {
-	List(context.Context, *MenuItemId) (*MenuItem, error)
+	List(context.Context, *MenuItemId) (*MenuItemList, error)
 	Create(context.Context, *MenuItem) (*MenuItem, error)
 	Update(context.Context, *MenuItem) (*MenuItem, error)
 	Delete(context.Context, *MenuItemId) (*emptypb.Empty, error)
@@ -99,7 +99,7 @@ type MenuItemServiceServer interface {
 type UnimplementedMenuItemServiceServer struct {
 }
 
-func (UnimplementedMenuItemServiceServer) List(context.Context, *MenuItemId) (*MenuItem, error) {
+func (UnimplementedMenuItemServiceServer) List(context.Context, *MenuItemId) (*MenuItemList, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method List not implemented")
 }
 func (UnimplementedMenuItemServiceServer) Create(context.Context, *MenuItem) (*MenuItem, error) {
