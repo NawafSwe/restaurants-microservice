@@ -4,7 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	itemsGrpc "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
+	grpcServices "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
 	"log"
 	"net"
 	"os"
@@ -61,9 +61,12 @@ func main() {
 		}
 		log.Printf("recieved message service is not kind of google pubsub")
 	}(ps)
+	restaurantsRepo := repo.NewRestaurantRepo(dbConn)
+	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, ps)
 	itemsRepo := repo.NewItemRepo(dbConn)
 	itemsUseCase := usecase.NewItemUseCase(itemsRepo, ps)
-	itemsGrpc.NewItemService(s, itemsUseCase)
+	grpcServices.NewItemService(s, itemsUseCase)
+	grpcServices.NewRestaurantService(s, restaurantsUseCase)
 
 	// generate pub sub client
 	// messaging.SetUpPubSub(&ps)

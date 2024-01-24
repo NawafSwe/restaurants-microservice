@@ -20,7 +20,7 @@ func NewItemRepo(db *gorm.DB) interfaces.ItemsRepo {
 	return &ItemRepoImpl{db: db}
 }
 
-func (r *ItemRepoImpl) Create(ctx context.Context, i models.Item) (models.Item, error) {
+func (r *ItemRepoImpl) Create(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
 	tx := r.db.WithContext(ctx).Create(&i)
@@ -33,9 +33,9 @@ func (r *ItemRepoImpl) Create(ctx context.Context, i models.Item) (models.Item, 
 	}
 	return i, nil
 }
-func (r *ItemRepoImpl) Get(ctx context.Context, id int64) (models.Item, error) {
+func (r *ItemRepoImpl) Get(ctx context.Context, id int64) (models.MenuItem, error) {
 
-	var item models.Item
+	var item models.MenuItem
 	ctx, cancel := context.WithTimeout(ctx, time.Second*3)
 	defer cancel()
 
@@ -50,12 +50,12 @@ func (r *ItemRepoImpl) Get(ctx context.Context, id int64) (models.Item, error) {
 	}
 	return item, nil
 }
-func (r *ItemRepoImpl) Update(ctx context.Context, id int64, i models.Item) (models.Item, error) {
+func (r *ItemRepoImpl) Update(ctx context.Context, id int64, i models.MenuItem) (models.MenuItem, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, time.Second*1)
 	defer cancel()
-	var updatedItem models.Item
-	tx := r.db.WithContext(ctx).Model(&updatedItem).Where("id = ?", id).Updates(models.Item{Quantity: i.Quantity})
+	var updatedItem models.MenuItem
+	tx := r.db.WithContext(ctx).Model(&updatedItem).Where("id = ?", id).Updates(models.MenuItem{Quantity: i.Quantity})
 
 	if tx.Error != nil {
 		return i, tx.Error
@@ -68,11 +68,11 @@ func (r *ItemRepoImpl) Update(ctx context.Context, id int64, i models.Item) (mod
 	return updatedItem, nil
 
 }
-func (r *ItemRepoImpl) List(ctx context.Context) ([]models.Item, error) {
+func (r *ItemRepoImpl) List(ctx context.Context) ([]models.MenuItem, error) {
 	ctx, cancel := context.WithTimeout(ctx, time.Second*1)
 	defer cancel()
 
-	var items []models.Item
+	var items []models.MenuItem
 	tx := r.db.WithContext(ctx).Find(&items)
 	if err := tx.Error; err != nil {
 		return items, err
@@ -83,7 +83,7 @@ func (r *ItemRepoImpl) List(ctx context.Context) ([]models.Item, error) {
 func (r *ItemRepoImpl) Delete(ctx context.Context, id int64) error {
 	ctx, cancel := context.WithTimeout(ctx, time.Second*1)
 	defer cancel()
-	var item models.Item
+	var item models.MenuItem
 	tx := r.db.WithContext(ctx).Delete(&item, "id = ?", id)
 
 	if tx.Error != nil {
@@ -96,11 +96,11 @@ func (r *ItemRepoImpl) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-func (r *ItemRepoImpl) GetItemsByIds(ctx context.Context, ids []int64) ([]models.Item, error) {
+func (r *ItemRepoImpl) GetItemsByIds(ctx context.Context, ids []int64) ([]models.MenuItem, error) {
 	ctx, cancel := context.WithTimeout(ctx, time.Second*3)
 	defer cancel()
 
-	var items []models.Item
+	var items []models.MenuItem
 	tx := r.db.WithContext(ctx).Where("id IN (?)", ids).Find(&items)
 	if tx.Error != nil {
 		// wrapping the error
