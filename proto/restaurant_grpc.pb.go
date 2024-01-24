@@ -19,236 +19,6 @@ import (
 // Requires gRPC-Go v1.32.0 or later.
 const _ = grpc.SupportPackageIsVersion7
 
-// MenuItemServiceClient is the client API for MenuItemService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type MenuItemServiceClient interface {
-	List(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*MenuItem, error)
-	Create(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
-	Update(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
-	Delete(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	Get(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error)
-}
-
-type menuItemServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewMenuItemServiceClient(cc grpc.ClientConnInterface) MenuItemServiceClient {
-	return &menuItemServiceClient{cc}
-}
-
-func (c *menuItemServiceClient) List(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*MenuItem, error) {
-	out := new(MenuItem)
-	err := c.cc.Invoke(ctx, "/warehouse.MenuItemService/List", in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *menuItemServiceClient) Create(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error) {
-	out := new(MenuItem)
-	err := c.cc.Invoke(ctx, "/warehouse.MenuItemService/Create", in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *menuItemServiceClient) Update(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error) {
-	out := new(MenuItem)
-	err := c.cc.Invoke(ctx, "/warehouse.MenuItemService/Update", in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *menuItemServiceClient) Delete(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*emptypb.Empty, error) {
-	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, "/warehouse.MenuItemService/Delete", in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *menuItemServiceClient) Get(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error) {
-	out := new(MenuItem)
-	err := c.cc.Invoke(ctx, "/warehouse.MenuItemService/Get", in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// MenuItemServiceServer is the server API for MenuItemService service.
-// All implementations must embed UnimplementedMenuItemServiceServer
-// for forward compatibility
-type MenuItemServiceServer interface {
-	List(context.Context, *RestaurantId) (*MenuItem, error)
-	Create(context.Context, *MenuItem) (*MenuItem, error)
-	Update(context.Context, *MenuItem) (*MenuItem, error)
-	Delete(context.Context, *MenuItemId) (*emptypb.Empty, error)
-	Get(context.Context, *MenuItemId) (*MenuItem, error)
-	mustEmbedUnimplementedMenuItemServiceServer()
-}
-
-// UnimplementedMenuItemServiceServer must be embedded to have forward compatible implementations.
-type UnimplementedMenuItemServiceServer struct {
-}
-
-func (UnimplementedMenuItemServiceServer) List(context.Context, *RestaurantId) (*MenuItem, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method List not implemented")
-}
-func (UnimplementedMenuItemServiceServer) Create(context.Context, *MenuItem) (*MenuItem, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Create not implemented")
-}
-func (UnimplementedMenuItemServiceServer) Update(context.Context, *MenuItem) (*MenuItem, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Update not implemented")
-}
-func (UnimplementedMenuItemServiceServer) Delete(context.Context, *MenuItemId) (*emptypb.Empty, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Delete not implemented")
-}
-func (UnimplementedMenuItemServiceServer) Get(context.Context, *MenuItemId) (*MenuItem, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Get not implemented")
-}
-func (UnimplementedMenuItemServiceServer) mustEmbedUnimplementedMenuItemServiceServer() {}
-
-// UnsafeMenuItemServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to MenuItemServiceServer will
-// result in compilation errors.
-type UnsafeMenuItemServiceServer interface {
-	mustEmbedUnimplementedMenuItemServiceServer()
-}
-
-func RegisterMenuItemServiceServer(s grpc.ServiceRegistrar, srv MenuItemServiceServer) {
-	s.RegisterService(&MenuItemService_ServiceDesc, srv)
-}
-
-func _MenuItemService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RestaurantId)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MenuItemServiceServer).List(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: "/warehouse.MenuItemService/List",
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MenuItemServiceServer).List(ctx, req.(*RestaurantId))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _MenuItemService_Create_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MenuItem)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MenuItemServiceServer).Create(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: "/warehouse.MenuItemService/Create",
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MenuItemServiceServer).Create(ctx, req.(*MenuItem))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _MenuItemService_Update_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MenuItem)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MenuItemServiceServer).Update(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: "/warehouse.MenuItemService/Update",
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MenuItemServiceServer).Update(ctx, req.(*MenuItem))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _MenuItemService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MenuItemId)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MenuItemServiceServer).Delete(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: "/warehouse.MenuItemService/Delete",
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MenuItemServiceServer).Delete(ctx, req.(*MenuItemId))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _MenuItemService_Get_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MenuItemId)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MenuItemServiceServer).Get(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: "/warehouse.MenuItemService/Get",
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MenuItemServiceServer).Get(ctx, req.(*MenuItemId))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// MenuItemService_ServiceDesc is the grpc.ServiceDesc for MenuItemService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var MenuItemService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "warehouse.MenuItemService",
-	HandlerType: (*MenuItemServiceServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "List",
-			Handler:    _MenuItemService_List_Handler,
-		},
-		{
-			MethodName: "Create",
-			Handler:    _MenuItemService_Create_Handler,
-		},
-		{
-			MethodName: "Update",
-			Handler:    _MenuItemService_Update_Handler,
-		},
-		{
-			MethodName: "Delete",
-			Handler:    _MenuItemService_Delete_Handler,
-		},
-		{
-			MethodName: "Get",
-			Handler:    _MenuItemService_Get_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "restaurant.proto",
-}
-
 // RestaurantServiceClient is the client API for RestaurantService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
@@ -270,7 +40,7 @@ func NewRestaurantServiceClient(cc grpc.ClientConnInterface) RestaurantServiceCl
 
 func (c *restaurantServiceClient) List(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*Restaurant, error) {
 	out := new(Restaurant)
-	err := c.cc.Invoke(ctx, "/warehouse.RestaurantService/List", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/List", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -279,7 +49,7 @@ func (c *restaurantServiceClient) List(ctx context.Context, in *emptypb.Empty, o
 
 func (c *restaurantServiceClient) Create(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error) {
 	out := new(Restaurant)
-	err := c.cc.Invoke(ctx, "/warehouse.RestaurantService/Create", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Create", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -288,7 +58,7 @@ func (c *restaurantServiceClient) Create(ctx context.Context, in *Restaurant, op
 
 func (c *restaurantServiceClient) Update(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error) {
 	out := new(Restaurant)
-	err := c.cc.Invoke(ctx, "/warehouse.RestaurantService/Update", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Update", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -297,7 +67,7 @@ func (c *restaurantServiceClient) Update(ctx context.Context, in *Restaurant, op
 
 func (c *restaurantServiceClient) Delete(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, "/warehouse.RestaurantService/Delete", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Delete", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -306,7 +76,7 @@ func (c *restaurantServiceClient) Delete(ctx context.Context, in *RestaurantId, 
 
 func (c *restaurantServiceClient) Get(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*Restaurant, error) {
 	out := new(Restaurant)
-	err := c.cc.Invoke(ctx, "/warehouse.RestaurantService/Get", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Get", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -367,7 +137,7 @@ func _RestaurantService_List_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/warehouse.RestaurantService/List",
+		FullMethod: "/restaurants.RestaurantService/List",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RestaurantServiceServer).List(ctx, req.(*emptypb.Empty))
@@ -385,7 +155,7 @@ func _RestaurantService_Create_Handler(srv interface{}, ctx context.Context, dec
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/warehouse.RestaurantService/Create",
+		FullMethod: "/restaurants.RestaurantService/Create",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RestaurantServiceServer).Create(ctx, req.(*Restaurant))
@@ -403,7 +173,7 @@ func _RestaurantService_Update_Handler(srv interface{}, ctx context.Context, dec
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/warehouse.RestaurantService/Update",
+		FullMethod: "/restaurants.RestaurantService/Update",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RestaurantServiceServer).Update(ctx, req.(*Restaurant))
@@ -421,7 +191,7 @@ func _RestaurantService_Delete_Handler(srv interface{}, ctx context.Context, dec
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/warehouse.RestaurantService/Delete",
+		FullMethod: "/restaurants.RestaurantService/Delete",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RestaurantServiceServer).Delete(ctx, req.(*RestaurantId))
@@ -439,7 +209,7 @@ func _RestaurantService_Get_Handler(srv interface{}, ctx context.Context, dec fu
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/warehouse.RestaurantService/Get",
+		FullMethod: "/restaurants.RestaurantService/Get",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RestaurantServiceServer).Get(ctx, req.(*RestaurantId))
@@ -451,7 +221,7 @@ func _RestaurantService_Get_Handler(srv interface{}, ctx context.Context, dec fu
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var RestaurantService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "warehouse.RestaurantService",
+	ServiceName: "restaurants.RestaurantService",
 	HandlerType: (*RestaurantServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
