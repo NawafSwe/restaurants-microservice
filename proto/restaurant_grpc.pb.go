@@ -23,7 +23,7 @@ const _ = grpc.SupportPackageIsVersion7
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type RestaurantServiceClient interface {
-	List(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*Restaurant, error)
+	List(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*RestaurantList, error)
 	Create(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error)
 	Update(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error)
 	Delete(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*emptypb.Empty, error)
@@ -38,8 +38,8 @@ func NewRestaurantServiceClient(cc grpc.ClientConnInterface) RestaurantServiceCl
 	return &restaurantServiceClient{cc}
 }
 
-func (c *restaurantServiceClient) List(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*Restaurant, error) {
-	out := new(Restaurant)
+func (c *restaurantServiceClient) List(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*RestaurantList, error) {
+	out := new(RestaurantList)
 	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/List", in, out, opts...)
 	if err != nil {
 		return nil, err
@@ -87,7 +87,7 @@ func (c *restaurantServiceClient) Get(ctx context.Context, in *RestaurantId, opt
 // All implementations must embed UnimplementedRestaurantServiceServer
 // for forward compatibility
 type RestaurantServiceServer interface {
-	List(context.Context, *emptypb.Empty) (*Restaurant, error)
+	List(context.Context, *emptypb.Empty) (*RestaurantList, error)
 	Create(context.Context, *Restaurant) (*Restaurant, error)
 	Update(context.Context, *Restaurant) (*Restaurant, error)
 	Delete(context.Context, *RestaurantId) (*emptypb.Empty, error)
@@ -99,7 +99,7 @@ type RestaurantServiceServer interface {
 type UnimplementedRestaurantServiceServer struct {
 }
 
-func (UnimplementedRestaurantServiceServer) List(context.Context, *emptypb.Empty) (*Restaurant, error) {
+func (UnimplementedRestaurantServiceServer) List(context.Context, *emptypb.Empty) (*RestaurantList, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method List not implemented")
 }
 func (UnimplementedRestaurantServiceServer) Create(context.Context, *Restaurant) (*Restaurant, error) {

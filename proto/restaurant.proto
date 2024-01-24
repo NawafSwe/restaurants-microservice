@@ -20,8 +20,12 @@ message RestaurantId {
     int64 id = 1;
 }
 
+message RestaurantList{
+    repeated Restaurant restaurants = 1;
+}
+
 service RestaurantService{
-rpc List(google.protobuf.Empty) returns (Restaurant);
+rpc List(google.protobuf.Empty) returns (RestaurantList);
 rpc Create (Restaurant) returns (Restaurant);
 rpc Update(Restaurant) returns(Restaurant);
 rpc Delete(RestaurantId) returns (google.protobuf.Empty);
