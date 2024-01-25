@@ -63,22 +63,22 @@ func main() {
 	}(ps)
 	restaurantsRepo := repo.NewRestaurantRepo(dbConn)
 	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, ps)
-	itemsRepo := repo.NewItemRepo(dbConn)
-	itemsUseCase := usecase.NewItemUseCase(itemsRepo, ps)
-	grpcServices.NewItemService(s, itemsUseCase)
+	//itemsRepo := repo.NewItemRepo(dbConn)
+	//itemsUseCase := usecase.NewItemUseCase(itemsRepo, ps)
+	//grpcServices.NewItemService(s, itemsUseCase)
 	grpcServices.NewRestaurantService(s, restaurantsUseCase)
 
 	// generate pub sub client
 	// messaging.SetUpPubSub(&ps)
 	var wg sync.WaitGroup
-	wg.Add(2)
-	ctx, cancel := context.WithCancel(context.Background())
-	go func() {
-
-		defer wg.Done()
-		// start pulling messages
-		itemsUseCase.ReserveStockForOrderHandler(ctx)
-	}()
+	wg.Add(1)
+	_, cancel := context.WithCancel(context.Background())
+	//go func() {
+	//
+	//	defer wg.Done()
+	//	// start pulling messages
+	//	itemsUseCase.ReserveStockForOrderHandler(ctx)
+	//}()
 	go func() {
 		// stop google pub sub listeners
 		defer cancel()
