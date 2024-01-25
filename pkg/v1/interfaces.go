@@ -21,8 +21,6 @@ type RestaurantRepo interface {
 }
 
 type RestaurantUseCase interface {
-	// General restaurant use cases
-
 	Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error)
 	Get(ctx context.Context, id int64) (models.Restaurant, error)
 	UpdateGeneralInfo(ctx context.Context, id int64, i models.Restaurant) (models.Restaurant, error)
@@ -36,4 +34,10 @@ type RestaurantUseCase interface {
 	DeleteMenuItem(ctx context.Context, id int64) (models.MenuItem, error)
 	AddMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
 	UpdateMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
+
+	ReceiveNewOrdersHandler(ctx context.Context)
 }
+
+//type RestaurantSaga interface {
+//	ReceiveNewOrdersHandler(ctx context.Context)
+//}

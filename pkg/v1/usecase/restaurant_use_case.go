@@ -1,11 +1,13 @@
 package usecase
 
 import (
+	"cloud.google.com/go/pubsub"
 	"context"
 	"fmt"
 	"github.com/nawafswe/restaurants-service/internal/models"
 	"github.com/nawafswe/restaurants-service/pkg/messaging"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
+	"log"
 )
 
 func NewRestaurantUseCase(restaurantRepo interfaces.RestaurantRepo, menuItemRepo interfaces.MenuItemRepo, pubSub messaging.MessageService) interfaces.RestaurantUseCase {
@@ -60,4 +62,24 @@ func (r RestaurantUseCase) AddMenuItem(ctx context.Context, i models.MenuItem) (
 }
 func (r RestaurantUseCase) UpdateMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
 	return models.MenuItem{}, nil
+}
+
+// ReceiveNewOrdersHandler
+// a function will handle incoming customer orders and will notify the restaurant about new orders
+func (r RestaurantUseCase) ReceiveNewOrdersHandler(ctx context.Context) {
+	subId := "createOrderRequest"
+	s, err := r.PubSub.GetSubscription(ctx, subId)
+	if err != nil {
+		log.Printf("failed in ReceiveNewOrdersHandler, err: %v\n", err)
+		return
+	}
+	log.Printf("========= Receiving new Messages for %v =========\n", subId)
+	err = s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
+		log.Printf("========= Received message with id %v =========", msg.Attributes["correlation-id"])
+		msg.Ack()
+	})
+	if err != nil {
+		log.Printf("encountered unhandled error while receiving messages on sub: %v, err: %v\n", subId, err)
+		return
+	}
 }

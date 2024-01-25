@@ -66,11 +66,13 @@ func main() {
 	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, menuItemsRepo, ps)
 	grpcServices.NewRestaurantService(s, restaurantsUseCase)
 
-	// generate pub sub client
-	// messaging.SetUpPubSub(&ps)
 	var wg sync.WaitGroup
-	wg.Add(1)
-	_, cancel := context.WithCancel(context.Background())
+	wg.Add(2)
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		defer wg.Done()
+		restaurantsUseCase.ReceiveNewOrdersHandler(ctx)
+	}()
 	go func() {
 		// stop google pub sub listeners
 		defer cancel()
