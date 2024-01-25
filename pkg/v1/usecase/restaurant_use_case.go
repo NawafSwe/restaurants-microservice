@@ -16,26 +16,24 @@ type RestaurantUseCase struct {
 	PubSub messaging.MessageService
 }
 
-func (r RestaurantUseCase) Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error) {
-	return r.repo.Create(ctx, i)
+func (u RestaurantUseCase) Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error) {
+	return u.repo.Create(ctx, i)
 }
 
-func (r RestaurantUseCase) Get(ctx context.Context, id int64) (models.Restaurant, error) {
-	//TODO implement me
-	panic("implement me")
+func (u RestaurantUseCase) Get(ctx context.Context, id int64) (models.Restaurant, error) {
+	return u.repo.Get(ctx, id)
 }
 
-func (r RestaurantUseCase) Update(ctx context.Context, id int64, i models.Restaurant) (models.Restaurant, error) {
-	//TODO implement me
-	panic("implement me")
+func (u RestaurantUseCase) UpdateGeneralInfo(ctx context.Context, id int64, i models.Restaurant) (models.Restaurant, error) {
+
+	return u.repo.Update(ctx, id, models.Restaurant{Name: i.Name})
 }
 
-func (r RestaurantUseCase) List(ctx context.Context) ([]models.Restaurant, error) {
-	//TODO implement me
-	panic("implement me")
+func (u RestaurantUseCase) List(ctx context.Context) ([]models.Restaurant, error) {
+	return u.repo.List(ctx)
+
 }
 
-func (r RestaurantUseCase) Delete(ctx context.Context, id int64) error {
-	//TODO implement me
-	panic("implement me")
+func (u RestaurantUseCase) Delete(ctx context.Context, id int64) error {
+	return u.repo.Delete(ctx, id)
 }
