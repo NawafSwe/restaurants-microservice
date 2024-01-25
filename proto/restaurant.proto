@@ -33,6 +33,7 @@ service RestaurantService{
   rpc AddMenuItem(MenuItem) returns (MenuItem);
   rpc ListMenuItems(google.protobuf.Empty) returns(MenuItemList);
   rpc UpdateMenuItem(MenuItem) returns (MenuItem);
-  rpc DeleteMenuItem(MenuItem) returns (MenuItem);
+  rpc DeleteMenuItem(MenuItemId) returns (MenuItem);
+  rpc GetMenuItem(MenuItemId) returns(MenuItem);
 }
 

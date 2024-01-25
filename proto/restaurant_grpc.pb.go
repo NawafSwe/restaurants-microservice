@@ -31,7 +31,8 @@ type RestaurantServiceClient interface {
 	AddMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
 	ListMenuItems(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*MenuItemList, error)
 	UpdateMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
-	DeleteMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
+	DeleteMenuItem(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error)
+	GetMenuItem(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error)
 }
 
 type restaurantServiceClient struct {
@@ -114,9 +115,18 @@ func (c *restaurantServiceClient) UpdateMenuItem(ctx context.Context, in *MenuIt
 	return out, nil
 }
 
-func (c *restaurantServiceClient) DeleteMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error) {
+func (c *restaurantServiceClient) DeleteMenuItem(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error) {
 	out := new(MenuItem)
 	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/DeleteMenuItem", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *restaurantServiceClient) GetMenuItem(ctx context.Context, in *MenuItemId, opts ...grpc.CallOption) (*MenuItem, error) {
+	out := new(MenuItem)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/GetMenuItem", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +145,8 @@ type RestaurantServiceServer interface {
 	AddMenuItem(context.Context, *MenuItem) (*MenuItem, error)
 	ListMenuItems(context.Context, *emptypb.Empty) (*MenuItemList, error)
 	UpdateMenuItem(context.Context, *MenuItem) (*MenuItem, error)
-	DeleteMenuItem(context.Context, *MenuItem) (*MenuItem, error)
+	DeleteMenuItem(context.Context, *MenuItemId) (*MenuItem, error)
+	GetMenuItem(context.Context, *MenuItemId) (*MenuItem, error)
 	mustEmbedUnimplementedRestaurantServiceServer()
 }
 
@@ -167,8 +178,11 @@ func (UnimplementedRestaurantServiceServer) ListMenuItems(context.Context, *empt
 func (UnimplementedRestaurantServiceServer) UpdateMenuItem(context.Context, *MenuItem) (*MenuItem, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateMenuItem not implemented")
 }
-func (UnimplementedRestaurantServiceServer) DeleteMenuItem(context.Context, *MenuItem) (*MenuItem, error) {
+func (UnimplementedRestaurantServiceServer) DeleteMenuItem(context.Context, *MenuItemId) (*MenuItem, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteMenuItem not implemented")
+}
+func (UnimplementedRestaurantServiceServer) GetMenuItem(context.Context, *MenuItemId) (*MenuItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMenuItem not implemented")
 }
 func (UnimplementedRestaurantServiceServer) mustEmbedUnimplementedRestaurantServiceServer() {}
 
@@ -328,7 +342,7 @@ func _RestaurantService_UpdateMenuItem_Handler(srv interface{}, ctx context.Cont
 }
 
 func _RestaurantService_DeleteMenuItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MenuItem)
+	in := new(MenuItemId)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -340,7 +354,25 @@ func _RestaurantService_DeleteMenuItem_Handler(srv interface{}, ctx context.Cont
 		FullMethod: "/restaurants.RestaurantService/DeleteMenuItem",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RestaurantServiceServer).DeleteMenuItem(ctx, req.(*MenuItem))
+		return srv.(RestaurantServiceServer).DeleteMenuItem(ctx, req.(*MenuItemId))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RestaurantService_GetMenuItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MenuItemId)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RestaurantServiceServer).GetMenuItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/restaurants.RestaurantService/GetMenuItem",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RestaurantServiceServer).GetMenuItem(ctx, req.(*MenuItemId))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -387,6 +419,10 @@ var RestaurantService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteMenuItem",
 			Handler:    _RestaurantService_DeleteMenuItem_Handler,
+		},
+		{
+			MethodName: "GetMenuItem",
+			Handler:    _RestaurantService_GetMenuItem_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
