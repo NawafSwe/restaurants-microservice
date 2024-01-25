@@ -60,7 +60,7 @@ func (s *RestaurantService) DeleteRestaurant(ctx context.Context, in *pb.Restaur
 	}
 	return &emptypb.Empty{}, nil
 }
-func (s *RestaurantService) Get(ctx context.Context, in *pb.RestaurantId) (*pb.Restaurant, error) {
+func (s *RestaurantService) GetRestaurant(ctx context.Context, in *pb.RestaurantId) (*pb.Restaurant, error) {
 	restaurant, err := s.UseCase.Get(ctx, in.Id)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
