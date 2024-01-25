@@ -17,8 +17,7 @@ type RestaurantUseCase struct {
 }
 
 func (r RestaurantUseCase) Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error) {
-	//TODO implement me
-	panic("implement me")
+	return r.repo.Create(ctx, i)
 }
 
 func (r RestaurantUseCase) Get(ctx context.Context, id int64) (models.Restaurant, error) {
