@@ -5,8 +5,6 @@ package messaging
 import (
 	context "context"
 
-	internalpubsub "cloud.google.com/go/pubsub"
-
 	mock "github.com/stretchr/testify/mock"
 
 	pubsub "cloud.google.com/go/pubsub"
@@ -260,7 +258,7 @@ func (_c *MockMessageService_GetTopic_Call) RunAndReturn(run func(context.Contex
 }
 
 // PublishAsync provides a mock function with given fields: ctx, topicId, msg
-func (_m *MockMessageService) PublishAsync(ctx context.Context, topicId string, msg *internalpubsub.Message) {
+func (_m *MockMessageService) PublishAsync(ctx context.Context, topicId string, msg *pubsub.Message) {
 	_m.Called(ctx, topicId, msg)
 }
 
@@ -272,14 +270,14 @@ type MockMessageService_PublishAsync_Call struct {
 // PublishAsync is a helper method to define mock.On call
 //   - ctx context.Context
 //   - topicId string
-//   - msg *internalpubsub.Message
+//   - msg *pubsub.Message
 func (_e *MockMessageService_Expecter) PublishAsync(ctx interface{}, topicId interface{}, msg interface{}) *MockMessageService_PublishAsync_Call {
 	return &MockMessageService_PublishAsync_Call{Call: _e.mock.On("PublishAsync", ctx, topicId, msg)}
 }
 
-func (_c *MockMessageService_PublishAsync_Call) Run(run func(ctx context.Context, topicId string, msg *internalpubsub.Message)) *MockMessageService_PublishAsync_Call {
+func (_c *MockMessageService_PublishAsync_Call) Run(run func(ctx context.Context, topicId string, msg *pubsub.Message)) *MockMessageService_PublishAsync_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].(string), args[2].(*internalpubsub.Message))
+		run(args[0].(context.Context), args[1].(string), args[2].(*pubsub.Message))
 	})
 	return _c
 }
@@ -289,7 +287,7 @@ func (_c *MockMessageService_PublishAsync_Call) Return() *MockMessageService_Pub
 	return _c
 }
 
-func (_c *MockMessageService_PublishAsync_Call) RunAndReturn(run func(context.Context, string, *internalpubsub.Message)) *MockMessageService_PublishAsync_Call {
+func (_c *MockMessageService_PublishAsync_Call) RunAndReturn(run func(context.Context, string, *pubsub.Message)) *MockMessageService_PublishAsync_Call {
 	_c.Call.Return(run)
 	return _c
 }
