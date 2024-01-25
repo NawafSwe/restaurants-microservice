@@ -21,7 +21,7 @@ func NewRestaurantService(s grpc.ServiceRegistrar, useCase interfaces.Restaurant
 	pb.RegisterRestaurantServiceServer(s, &srv)
 }
 
-func (s *RestaurantService) List(ctx context.Context, _ *emptypb.Empty) (*pb.RestaurantList, error) {
+func (s *RestaurantService) ListRestaurants(ctx context.Context, _ *emptypb.Empty) (*pb.RestaurantList, error) {
 	restaurants, err := s.UseCase.List(ctx)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
@@ -33,7 +33,7 @@ func (s *RestaurantService) List(ctx context.Context, _ *emptypb.Empty) (*pb.Res
 	return &res, nil
 }
 
-func (s *RestaurantService) Create(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
+func (s *RestaurantService) CreateRestaurant(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
 	createdRestaurant, err := s.UseCase.Create(ctx, toDomain(in))
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "failed to create a new restaurant, err: %v", err)
@@ -41,11 +41,11 @@ func (s *RestaurantService) Create(ctx context.Context, in *pb.Restaurant) (*pb.
 	return fromDomain(createdRestaurant), nil
 }
 
-// Update
+// UpdateRestaurantGeneralInfo
 // function updates restaurant info, for simplicity this rpc service will be only for updating
 // restaurant name, and others info
 // regarding menu items should have their own rpc services (remove, update, add, get) for specific restaurant
-func (s *RestaurantService) Update(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
+func (s *RestaurantService) UpdateRestaurantGeneralInfo(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
 	res, err := s.UseCase.UpdateGeneralInfo(ctx, in.Id, toDomain(in))
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
@@ -53,7 +53,7 @@ func (s *RestaurantService) Update(ctx context.Context, in *pb.Restaurant) (*pb.
 	return fromDomain(res), nil
 }
 
-func (s *RestaurantService) Delete(ctx context.Context, in *pb.RestaurantId) (*emptypb.Empty, error) {
+func (s *RestaurantService) DeleteRestaurant(ctx context.Context, in *pb.RestaurantId) (*emptypb.Empty, error) {
 	err := s.UseCase.Delete(ctx, in.Id)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())

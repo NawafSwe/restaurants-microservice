@@ -23,6 +23,5 @@ message OrderStatus {
 }
 
 service OrderService {
-  rpc Create(Order) returns (Order);
   rpc ChangeOrderStatus(OrderStatus) returns (google.protobuf.Empty);
 }

@@ -23,11 +23,15 @@ const _ = grpc.SupportPackageIsVersion7
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type RestaurantServiceClient interface {
-	List(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*RestaurantList, error)
-	Create(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error)
-	Update(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error)
-	Delete(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	Get(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*Restaurant, error)
+	ListRestaurants(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*RestaurantList, error)
+	CreateRestaurant(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error)
+	UpdateRestaurantGeneralInfo(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error)
+	DeleteRestaurant(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	GetRestaurant(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*Restaurant, error)
+	AddMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
+	ListMenuItems(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*MenuItemList, error)
+	UpdateMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
+	DeleteMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error)
 }
 
 type restaurantServiceClient struct {
@@ -38,45 +42,81 @@ func NewRestaurantServiceClient(cc grpc.ClientConnInterface) RestaurantServiceCl
 	return &restaurantServiceClient{cc}
 }
 
-func (c *restaurantServiceClient) List(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*RestaurantList, error) {
+func (c *restaurantServiceClient) ListRestaurants(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*RestaurantList, error) {
 	out := new(RestaurantList)
-	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/List", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/ListRestaurants", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *restaurantServiceClient) Create(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error) {
+func (c *restaurantServiceClient) CreateRestaurant(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error) {
 	out := new(Restaurant)
-	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Create", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/CreateRestaurant", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *restaurantServiceClient) Update(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error) {
+func (c *restaurantServiceClient) UpdateRestaurantGeneralInfo(ctx context.Context, in *Restaurant, opts ...grpc.CallOption) (*Restaurant, error) {
 	out := new(Restaurant)
-	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Update", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/UpdateRestaurantGeneralInfo", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *restaurantServiceClient) Delete(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *restaurantServiceClient) DeleteRestaurant(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Delete", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/DeleteRestaurant", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *restaurantServiceClient) Get(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*Restaurant, error) {
+func (c *restaurantServiceClient) GetRestaurant(ctx context.Context, in *RestaurantId, opts ...grpc.CallOption) (*Restaurant, error) {
 	out := new(Restaurant)
-	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/Get", in, out, opts...)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/GetRestaurant", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *restaurantServiceClient) AddMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error) {
+	out := new(MenuItem)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/AddMenuItem", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *restaurantServiceClient) ListMenuItems(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*MenuItemList, error) {
+	out := new(MenuItemList)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/ListMenuItems", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *restaurantServiceClient) UpdateMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error) {
+	out := new(MenuItem)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/UpdateMenuItem", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *restaurantServiceClient) DeleteMenuItem(ctx context.Context, in *MenuItem, opts ...grpc.CallOption) (*MenuItem, error) {
+	out := new(MenuItem)
+	err := c.cc.Invoke(ctx, "/restaurants.RestaurantService/DeleteMenuItem", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -87,11 +127,15 @@ func (c *restaurantServiceClient) Get(ctx context.Context, in *RestaurantId, opt
 // All implementations must embed UnimplementedRestaurantServiceServer
 // for forward compatibility
 type RestaurantServiceServer interface {
-	List(context.Context, *emptypb.Empty) (*RestaurantList, error)
-	Create(context.Context, *Restaurant) (*Restaurant, error)
-	Update(context.Context, *Restaurant) (*Restaurant, error)
-	Delete(context.Context, *RestaurantId) (*emptypb.Empty, error)
-	Get(context.Context, *RestaurantId) (*Restaurant, error)
+	ListRestaurants(context.Context, *emptypb.Empty) (*RestaurantList, error)
+	CreateRestaurant(context.Context, *Restaurant) (*Restaurant, error)
+	UpdateRestaurantGeneralInfo(context.Context, *Restaurant) (*Restaurant, error)
+	DeleteRestaurant(context.Context, *RestaurantId) (*emptypb.Empty, error)
+	GetRestaurant(context.Context, *RestaurantId) (*Restaurant, error)
+	AddMenuItem(context.Context, *MenuItem) (*MenuItem, error)
+	ListMenuItems(context.Context, *emptypb.Empty) (*MenuItemList, error)
+	UpdateMenuItem(context.Context, *MenuItem) (*MenuItem, error)
+	DeleteMenuItem(context.Context, *MenuItem) (*MenuItem, error)
 	mustEmbedUnimplementedRestaurantServiceServer()
 }
 
@@ -99,20 +143,32 @@ type RestaurantServiceServer interface {
 type UnimplementedRestaurantServiceServer struct {
 }
 
-func (UnimplementedRestaurantServiceServer) List(context.Context, *emptypb.Empty) (*RestaurantList, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method List not implemented")
+func (UnimplementedRestaurantServiceServer) ListRestaurants(context.Context, *emptypb.Empty) (*RestaurantList, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListRestaurants not implemented")
 }
-func (UnimplementedRestaurantServiceServer) Create(context.Context, *Restaurant) (*Restaurant, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Create not implemented")
+func (UnimplementedRestaurantServiceServer) CreateRestaurant(context.Context, *Restaurant) (*Restaurant, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateRestaurant not implemented")
 }
-func (UnimplementedRestaurantServiceServer) Update(context.Context, *Restaurant) (*Restaurant, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Update not implemented")
+func (UnimplementedRestaurantServiceServer) UpdateRestaurantGeneralInfo(context.Context, *Restaurant) (*Restaurant, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateRestaurantGeneralInfo not implemented")
 }
-func (UnimplementedRestaurantServiceServer) Delete(context.Context, *RestaurantId) (*emptypb.Empty, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Delete not implemented")
+func (UnimplementedRestaurantServiceServer) DeleteRestaurant(context.Context, *RestaurantId) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteRestaurant not implemented")
 }
-func (UnimplementedRestaurantServiceServer) Get(context.Context, *RestaurantId) (*Restaurant, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Get not implemented")
+func (UnimplementedRestaurantServiceServer) GetRestaurant(context.Context, *RestaurantId) (*Restaurant, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetRestaurant not implemented")
+}
+func (UnimplementedRestaurantServiceServer) AddMenuItem(context.Context, *MenuItem) (*MenuItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AddMenuItem not implemented")
+}
+func (UnimplementedRestaurantServiceServer) ListMenuItems(context.Context, *emptypb.Empty) (*MenuItemList, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMenuItems not implemented")
+}
+func (UnimplementedRestaurantServiceServer) UpdateMenuItem(context.Context, *MenuItem) (*MenuItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateMenuItem not implemented")
+}
+func (UnimplementedRestaurantServiceServer) DeleteMenuItem(context.Context, *MenuItem) (*MenuItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteMenuItem not implemented")
 }
 func (UnimplementedRestaurantServiceServer) mustEmbedUnimplementedRestaurantServiceServer() {}
 
@@ -127,92 +183,164 @@ func RegisterRestaurantServiceServer(s grpc.ServiceRegistrar, srv RestaurantServ
 	s.RegisterService(&RestaurantService_ServiceDesc, srv)
 }
 
-func _RestaurantService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _RestaurantService_ListRestaurants_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(RestaurantServiceServer).List(ctx, in)
+		return srv.(RestaurantServiceServer).ListRestaurants(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/restaurants.RestaurantService/List",
+		FullMethod: "/restaurants.RestaurantService/ListRestaurants",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RestaurantServiceServer).List(ctx, req.(*emptypb.Empty))
+		return srv.(RestaurantServiceServer).ListRestaurants(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RestaurantService_Create_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _RestaurantService_CreateRestaurant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Restaurant)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(RestaurantServiceServer).Create(ctx, in)
+		return srv.(RestaurantServiceServer).CreateRestaurant(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/restaurants.RestaurantService/Create",
+		FullMethod: "/restaurants.RestaurantService/CreateRestaurant",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RestaurantServiceServer).Create(ctx, req.(*Restaurant))
+		return srv.(RestaurantServiceServer).CreateRestaurant(ctx, req.(*Restaurant))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RestaurantService_Update_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _RestaurantService_UpdateRestaurantGeneralInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Restaurant)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(RestaurantServiceServer).Update(ctx, in)
+		return srv.(RestaurantServiceServer).UpdateRestaurantGeneralInfo(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/restaurants.RestaurantService/Update",
+		FullMethod: "/restaurants.RestaurantService/UpdateRestaurantGeneralInfo",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RestaurantServiceServer).Update(ctx, req.(*Restaurant))
+		return srv.(RestaurantServiceServer).UpdateRestaurantGeneralInfo(ctx, req.(*Restaurant))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RestaurantService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _RestaurantService_DeleteRestaurant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RestaurantId)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(RestaurantServiceServer).Delete(ctx, in)
+		return srv.(RestaurantServiceServer).DeleteRestaurant(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/restaurants.RestaurantService/Delete",
+		FullMethod: "/restaurants.RestaurantService/DeleteRestaurant",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RestaurantServiceServer).Delete(ctx, req.(*RestaurantId))
+		return srv.(RestaurantServiceServer).DeleteRestaurant(ctx, req.(*RestaurantId))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RestaurantService_Get_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _RestaurantService_GetRestaurant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RestaurantId)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(RestaurantServiceServer).Get(ctx, in)
+		return srv.(RestaurantServiceServer).GetRestaurant(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: "/restaurants.RestaurantService/Get",
+		FullMethod: "/restaurants.RestaurantService/GetRestaurant",
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RestaurantServiceServer).Get(ctx, req.(*RestaurantId))
+		return srv.(RestaurantServiceServer).GetRestaurant(ctx, req.(*RestaurantId))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RestaurantService_AddMenuItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MenuItem)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RestaurantServiceServer).AddMenuItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/restaurants.RestaurantService/AddMenuItem",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RestaurantServiceServer).AddMenuItem(ctx, req.(*MenuItem))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RestaurantService_ListMenuItems_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RestaurantServiceServer).ListMenuItems(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/restaurants.RestaurantService/ListMenuItems",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RestaurantServiceServer).ListMenuItems(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RestaurantService_UpdateMenuItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MenuItem)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RestaurantServiceServer).UpdateMenuItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/restaurants.RestaurantService/UpdateMenuItem",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RestaurantServiceServer).UpdateMenuItem(ctx, req.(*MenuItem))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RestaurantService_DeleteMenuItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MenuItem)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RestaurantServiceServer).DeleteMenuItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/restaurants.RestaurantService/DeleteMenuItem",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RestaurantServiceServer).DeleteMenuItem(ctx, req.(*MenuItem))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -225,24 +353,40 @@ var RestaurantService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*RestaurantServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "List",
-			Handler:    _RestaurantService_List_Handler,
+			MethodName: "ListRestaurants",
+			Handler:    _RestaurantService_ListRestaurants_Handler,
 		},
 		{
-			MethodName: "Create",
-			Handler:    _RestaurantService_Create_Handler,
+			MethodName: "CreateRestaurant",
+			Handler:    _RestaurantService_CreateRestaurant_Handler,
 		},
 		{
-			MethodName: "Update",
-			Handler:    _RestaurantService_Update_Handler,
+			MethodName: "UpdateRestaurantGeneralInfo",
+			Handler:    _RestaurantService_UpdateRestaurantGeneralInfo_Handler,
 		},
 		{
-			MethodName: "Delete",
-			Handler:    _RestaurantService_Delete_Handler,
+			MethodName: "DeleteRestaurant",
+			Handler:    _RestaurantService_DeleteRestaurant_Handler,
 		},
 		{
-			MethodName: "Get",
-			Handler:    _RestaurantService_Get_Handler,
+			MethodName: "GetRestaurant",
+			Handler:    _RestaurantService_GetRestaurant_Handler,
+		},
+		{
+			MethodName: "AddMenuItem",
+			Handler:    _RestaurantService_AddMenuItem_Handler,
+		},
+		{
+			MethodName: "ListMenuItems",
+			Handler:    _RestaurantService_ListMenuItems_Handler,
+		},
+		{
+			MethodName: "UpdateMenuItem",
+			Handler:    _RestaurantService_UpdateMenuItem_Handler,
+		},
+		{
+			MethodName: "DeleteMenuItem",
+			Handler:    _RestaurantService_DeleteMenuItem_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

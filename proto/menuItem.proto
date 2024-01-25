@@ -4,7 +4,6 @@ package restaurants;
 
 option go_package = "github.com/nawafswe/restaurants-service/proto";
 
-import "google/protobuf/empty.proto";
 
 message MenuItem {
   int64 id = 1;
@@ -21,11 +20,4 @@ message MenuItemId{
 }
 message MenuItemList{
   repeated MenuItem menuItems = 1;
-}
-service MenuItemService{
-  rpc List(MenuItemId) returns (MenuItemList);
-  rpc Create (MenuItem) returns (MenuItem);
-  rpc Update(MenuItem) returns(MenuItem);
-  rpc Delete(MenuItemId) returns (google.protobuf.Empty);
-  rpc Get(MenuItemId) returns (MenuItem);
 }
