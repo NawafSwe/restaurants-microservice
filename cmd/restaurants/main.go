@@ -62,10 +62,8 @@ func main() {
 		log.Printf("recieved message service is not kind of google pubsub")
 	}(ps)
 	restaurantsRepo := repo.NewRestaurantRepo(dbConn)
-	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, ps)
-	//itemsRepo := repo.NewItemRepo(dbConn)
-	//itemsUseCase := usecase.NewItemUseCase(itemsRepo, ps)
-	//grpcServices.NewItemService(s, itemsUseCase)
+	menuItemsRepo := repo.NewMenuItemRepo(dbConn)
+	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, menuItemsRepo, ps)
 	grpcServices.NewRestaurantService(s, restaurantsUseCase)
 
 	// generate pub sub client

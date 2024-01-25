@@ -5,6 +5,13 @@ import (
 	"github.com/nawafswe/restaurants-service/internal/models"
 )
 
+type MenuItemRepo interface {
+	Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error)
+	Get(ctx context.Context, id int64) (models.Restaurant, error)
+	Update(ctx context.Context, id int64, i models.Restaurant) (models.Restaurant, error)
+	List(ctx context.Context) ([]models.Restaurant, error)
+	Delete(ctx context.Context, id int64) error
+}
 type RestaurantRepo interface {
 	Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error)
 	Get(ctx context.Context, id int64) (models.Restaurant, error)
