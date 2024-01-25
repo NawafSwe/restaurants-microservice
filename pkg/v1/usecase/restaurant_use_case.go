@@ -75,7 +75,8 @@ func (r RestaurantUseCase) ReceiveNewOrdersHandler(ctx context.Context) {
 	}
 	log.Printf("========= Receiving new Messages for %v =========\n", subId)
 	err = s.Receive(ctx, func(_ context.Context, msg *pubsub.Message) {
-		log.Printf("========= Received message with id %v =========", msg.Attributes["correlation-id"])
+		log.Printf("========= Received message with id %v =========\n", msg.Attributes["correlation-id"])
+		log.Printf("=========  Recieved message payload %v ========= \n", string(msg.Data))
 		msg.Ack()
 	})
 	if err != nil {
