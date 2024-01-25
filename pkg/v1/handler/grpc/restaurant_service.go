@@ -2,8 +2,8 @@ package grpc
 
 import (
 	"context"
-	"github.com/nawafswe/restaurants-service/internal/models"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
+	"github.com/nawafswe/restaurants-service/pkg/v1/translator"
 	pb "github.com/nawafswe/restaurants-service/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -27,18 +27,18 @@ func (r *RestaurantService) ListRestaurants(ctx context.Context, _ *emptypb.Empt
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 	res := pb.RestaurantList{}
-	for _, r := range restaurants {
-		res.Restaurants = append(res.Restaurants, fromDomain(r))
+	for _, restaurant := range restaurants {
+		res.Restaurants = append(res.Restaurants, translator.FromDomainRestaurant(restaurant))
 	}
 	return &res, nil
 }
 
 func (r *RestaurantService) CreateRestaurant(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
-	createdRestaurant, err := r.UseCase.Create(ctx, toDomain(in))
+	createdRestaurant, err := r.UseCase.Create(ctx, translator.ToDomainRestaurant(in))
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "failed to create a new restaurant, err: %v", err)
 	}
-	return fromDomain(createdRestaurant), nil
+	return translator.FromDomainRestaurant(createdRestaurant), nil
 }
 
 // UpdateRestaurantGeneralInfo
@@ -46,11 +46,11 @@ func (r *RestaurantService) CreateRestaurant(ctx context.Context, in *pb.Restaur
 // restaurant name, and others info
 // regarding menu items should have their own rpc services (remove, update, add, get) for specific restaurant
 func (r *RestaurantService) UpdateRestaurantGeneralInfo(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
-	res, err := r.UseCase.UpdateGeneralInfo(ctx, in.Id, toDomain(in))
+	res, err := r.UseCase.UpdateGeneralInfo(ctx, in.Id, translator.ToDomainRestaurant(in))
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
-	return fromDomain(res), nil
+	return translator.FromDomainRestaurant(res), nil
 }
 
 func (r *RestaurantService) DeleteRestaurant(ctx context.Context, in *pb.RestaurantId) (*emptypb.Empty, error) {
@@ -65,57 +65,13 @@ func (r *RestaurantService) GetRestaurant(ctx context.Context, in *pb.Restaurant
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
-	return fromDomain(restaurant), nil
+	return translator.FromDomainRestaurant(restaurant), nil
 }
 
-//
-
-func toDomain(in *pb.Restaurant) models.Restaurant {
-	var items []models.MenuItem
-	for _, item := range in.MenuItems {
-		i := models.MenuItem{
-			Name:         item.Name,
-			RestaurantId: uint(item.RestaurantId),
-			IsAvailable:  item.IsAvailable,
-			Price:        item.Price,
-		}
-		if item.Id != 0 {
-			i.ID = uint(item.Id)
-		}
-		items = append(items, i)
+func (r *RestaurantService) AddMenuItem(ctx context.Context, in *pb.MenuItem) (*pb.MenuItem, error) {
+	i, err := r.UseCase.AddMenuItem(ctx, translator.ToDomainRestaurantItem(in))
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
-
-	r := models.Restaurant{
-		Name:      in.Name,
-		MenuItems: items,
-	}
-	if in.Id != 0 {
-		r.ID = uint(in.Id)
-	}
-	return r
-}
-
-func fromDomain(in models.Restaurant) *pb.Restaurant {
-	var items []*pb.MenuItem
-	for _, item := range in.MenuItems {
-		i := &pb.MenuItem{
-			Name:         item.Name,
-			RestaurantId: int64(item.RestaurantId),
-			IsAvailable:  item.IsAvailable,
-			Price:        item.Price,
-		}
-		if item.ID != 0 {
-			i.Id = int64(item.ID)
-		}
-		items = append(items, i)
-	}
-
-	r := &pb.Restaurant{
-		Name:      in.Name,
-		MenuItems: items,
-	}
-	if in.ID != 0 {
-		r.Id = int64(in.ID)
-	}
-	return r
+	return translator.FromDomainRestaurantItem(i), nil
 }

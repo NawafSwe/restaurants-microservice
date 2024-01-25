@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"fmt"
 	"github.com/nawafswe/restaurants-service/internal/models"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 	"gorm.io/gorm"
@@ -11,22 +12,30 @@ type MenuItemRepoImpl struct {
 	db *gorm.DB
 }
 
-func (m MenuItemRepoImpl) Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error) {
+func (m MenuItemRepoImpl) Create(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
+
+	tx := m.db.WithContext(ctx).Create(&i)
+	if tx.Error != nil {
+		return models.MenuItem{}, fmt.Errorf("failed to create a new menu item for restaurant %v, err: %w", i.RestaurantId, tx.Error)
+	}
+	if tx.RowsAffected == 0 {
+		return models.MenuItem{}, fmt.Errorf("something went wrong, failed to create a new menu item for restaurant with id %v, please try again later", i.RestaurantId)
+	}
+
+	return i, nil
+}
+
+func (m MenuItemRepoImpl) Get(ctx context.Context, id int64) (models.MenuItem, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (m MenuItemRepoImpl) Get(ctx context.Context, id int64) (models.Restaurant, error) {
+func (m MenuItemRepoImpl) Update(ctx context.Context, id int64, i models.MenuItem) (models.MenuItem, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (m MenuItemRepoImpl) Update(ctx context.Context, id int64, i models.Restaurant) (models.Restaurant, error) {
-	//TODO implement me
-	panic("implement me")
-}
-
-func (m MenuItemRepoImpl) List(ctx context.Context) ([]models.Restaurant, error) {
+func (m MenuItemRepoImpl) List(ctx context.Context) ([]models.MenuItem, error) {
 	//TODO implement me
 	panic("implement me")
 }

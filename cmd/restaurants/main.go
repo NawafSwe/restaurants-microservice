@@ -71,12 +71,6 @@ func main() {
 	var wg sync.WaitGroup
 	wg.Add(1)
 	_, cancel := context.WithCancel(context.Background())
-	//go func() {
-	//
-	//	defer wg.Done()
-	//	// start pulling messages
-	//	itemsUseCase.ReserveStockForOrderHandler(ctx)
-	//}()
 	go func() {
 		// stop google pub sub listeners
 		defer cancel()

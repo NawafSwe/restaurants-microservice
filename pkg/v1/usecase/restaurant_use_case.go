@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"fmt"
 	"github.com/nawafswe/restaurants-service/internal/models"
 	"github.com/nawafswe/restaurants-service/pkg/messaging"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
@@ -51,7 +52,11 @@ func (r RestaurantUseCase) DeleteMenuItem(ctx context.Context, id int64) (models
 }
 
 func (r RestaurantUseCase) AddMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
-	return models.MenuItem{}, nil
+	if _, err := r.restaurantRepo.Get(ctx, int64(i.RestaurantId)); err != nil {
+		return models.MenuItem{}, fmt.Errorf("given restaurant id %v is invalid, err: %w", i.RestaurantId, err)
+
+	}
+	return r.menuItemRepo.Create(ctx, i)
 }
 func (r RestaurantUseCase) UpdateMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
 	return models.MenuItem{}, nil

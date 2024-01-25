@@ -6,10 +6,10 @@ import (
 )
 
 type MenuItemRepo interface {
-	Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error)
-	Get(ctx context.Context, id int64) (models.Restaurant, error)
-	Update(ctx context.Context, id int64, i models.Restaurant) (models.Restaurant, error)
-	List(ctx context.Context) ([]models.Restaurant, error)
+	Create(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
+	Get(ctx context.Context, id int64) (models.MenuItem, error)
+	Update(ctx context.Context, id int64, i models.MenuItem) (models.MenuItem, error)
+	List(ctx context.Context) ([]models.MenuItem, error)
 	Delete(ctx context.Context, id int64) error
 }
 type RestaurantRepo interface {
