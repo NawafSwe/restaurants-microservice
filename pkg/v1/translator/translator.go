@@ -57,6 +57,7 @@ func FromDomainRestaurant(in models.Restaurant) *pb.Restaurant {
 
 func FromDomainRestaurantItem(in models.MenuItem) *pb.MenuItem {
 	return &pb.MenuItem{
+		Id:           int64(in.ID),
 		Name:         in.Name,
 		RestaurantId: int64(in.RestaurantId),
 		IsAvailable:  in.IsAvailable,
