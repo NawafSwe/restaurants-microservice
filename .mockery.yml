@@ -5,11 +5,11 @@ packages:
     config:
     interfaces:
       # select the interfaces you want mocked
-      ItemsRepo:
-      # Modify package-level config for this specific interface (if applicable)
-      #        config:
-
-      ItemsUseCase:
+#      ItemsRepo:
+#      # Modify package-level config for this specific interface (if applicable)
+#      #        config:
+#
+#      ItemsUseCase:
 
   github.com/nawafswe/restaurants-service/pkg/messaging:
     config:
