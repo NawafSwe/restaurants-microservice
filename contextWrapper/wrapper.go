@@ -7,7 +7,7 @@ import (
 	"log"
 )
 
-// put this in package called contexts/wrapper.Context(ctx) do the func
+// TODO: put this as middleware
 
 // CorrelationId
 // a function wraps a given context with correlation-id, if not exist before starting the process

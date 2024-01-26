@@ -13,7 +13,8 @@ type RestaurantOrderUseCaseImpl struct {
 }
 
 func (r RestaurantOrderUseCaseImpl) CreateNewOrder(ctx context.Context, o models.RestaurantOrder) (models.RestaurantOrder, error) {
-	// TODO: needs validation, like restaurant id, and items availability
+	// TODO: needs validation, like restaurant id, and items availability, and do these queries in bulk not n+1 query,
+	// TODO: Google about optimization for gorm
 	return r.repo.Create(ctx, o)
 }
 
