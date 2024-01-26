@@ -13,6 +13,7 @@ type RestaurantOrderUseCaseImpl struct {
 }
 
 func (r RestaurantOrderUseCaseImpl) CreateNewOrder(ctx context.Context, o models.RestaurantOrder) (models.RestaurantOrder, error) {
+	// TODO: needs validation, like restaurant id, and items availability
 	return r.repo.Create(ctx, o)
 }
 
