@@ -6,7 +6,7 @@ import (
 )
 
 // ToDomainRestaurantOrder
-// function to translate incoming proto messages into domain objects, this need to be fixed as it is not 100 accurate
+// function to translate incoming proto messages into domain objects, this need to validated and fixed as it is not 100 accurate maybe
 func ToDomainRestaurantOrder(in *pb.Order) models.RestaurantOrder {
 	var items []models.OrderedItems
 	for _, item := range in.Items {
