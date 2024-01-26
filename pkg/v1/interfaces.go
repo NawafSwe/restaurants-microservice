@@ -44,6 +44,6 @@ type RestaurantOrderUseCase interface {
 	CreateNewOrder(ctx context.Context, o models.RestaurantOrder) (models.RestaurantOrder, error)
 	UpdateOrderStatus(ctx context.Context, id int64, o models.RestaurantOrder) (models.RestaurantOrder, error)
 }
-type RestaurantSaga interface {
+type RestaurantOrderSaga interface {
 	ReceiveNewOrdersHandler(ctx context.Context)
 }
