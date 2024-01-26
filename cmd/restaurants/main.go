@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	grpcServices "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
+	"github.com/nawafswe/restaurants-service/pkg/v1/saga"
 	"log"
 	"net"
 	"os"
@@ -62,8 +63,11 @@ func main() {
 		log.Printf("recieved message service is not kind of google pubsub")
 	}(ps)
 	restaurantsRepo := repo.NewRestaurantRepo(dbConn)
+	restaurantOrderRepo := repo.NewRestaurantOrderRepo(dbConn)
 	menuItemsRepo := repo.NewMenuItemRepo(dbConn)
 	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, menuItemsRepo, ps)
+	restaurantOrderUseCase := usecase.NewRestaurantOrderUseCase(ps, restaurantOrderRepo)
+	restaurantSaga := saga.NewRestaurantSaga(ps, restaurantOrderUseCase)
 	grpcServices.NewRestaurantService(s, restaurantsUseCase)
 
 	var wg sync.WaitGroup
@@ -71,7 +75,7 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	go func() {
 		defer wg.Done()
-		restaurantsUseCase.ReceiveNewOrdersHandler(ctx)
+		restaurantSaga.ReceiveNewOrdersHandler(ctx)
 	}()
 	go func() {
 		// stop google pub sub listeners
