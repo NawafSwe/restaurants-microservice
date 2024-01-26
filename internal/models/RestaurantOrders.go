@@ -4,13 +4,13 @@ import "gorm.io/gorm"
 
 type OrderedItems struct {
 	gorm.Model
-	OrderId         uint `gorm:"column:restaurant_order_id"` // Foreign key to the RestaurantOrders model
+	OrderId         uint `gorm:"column:restaurant_order_id"` // Foreign key to the RestaurantOrder model
 	MenuItemId      uint // Foreign key to the MenuItem model
 	MenuItem        MenuItem
 	Price           float64
 	OrderedQuantity int64
 }
-type RestaurantOrders struct {
+type RestaurantOrder struct {
 	gorm.Model
 	RestaurantId uint `gorm:"foreignKey:restaurant_id;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"` // Foreign key to the Restaurant model
 	OrderId      int64

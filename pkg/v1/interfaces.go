@@ -5,6 +5,10 @@ import (
 	"github.com/nawafswe/restaurants-service/internal/models"
 )
 
+type RestaurantOrderRepo interface {
+	Create(ctx context.Context, o models.RestaurantOrder) (models.RestaurantOrder, error)
+	Update(ctx context.Context, id int64, o models.RestaurantOrder) (models.RestaurantOrder, error)
+}
 type MenuItemRepo interface {
 	Create(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
 	Get(ctx context.Context, id int64) (models.MenuItem, error)
@@ -34,10 +38,12 @@ type RestaurantUseCase interface {
 	DeleteMenuItem(ctx context.Context, id int64) (models.MenuItem, error)
 	AddMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
 	UpdateMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
-
-	ReceiveNewOrdersHandler(ctx context.Context)
 }
 
-//type RestaurantSaga interface {
-//	ReceiveNewOrdersHandler(ctx context.Context)
-//}
+type RestaurantOrderUseCase interface {
+	CreateNewOrder(ctx context.Context, o models.RestaurantOrder) (models.RestaurantOrder, error)
+	UpdateOrderStatus(ctx context.Context, id int64, o models.RestaurantOrder) (models.RestaurantOrder, error)
+}
+type RestaurantSaga interface {
+	ReceiveNewOrdersHandler(ctx context.Context)
+}
