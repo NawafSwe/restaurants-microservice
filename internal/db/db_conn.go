@@ -41,7 +41,7 @@ func InitDB() (*gorm.DB, error) {
 		password,
 	)
 	DB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{Logger: newLogger})
-	if err := DB.AutoMigrate(models.Restaurant{}, models.MenuItem{}, models.RestaurantOrders{}, models.OrderedItems{}); err != nil {
+	if err := DB.AutoMigrate(models.Restaurant{}, models.MenuItem{}, models.RestaurantOrder{}, models.OrderedItems{}); err != nil {
 		log.Fatalf("failed to migrate db tables, err: %v", err)
 	}
 	if err != nil {
