@@ -14,6 +14,7 @@ type MenuItemRepo interface {
 	Get(ctx context.Context, id int64) (models.MenuItem, error)
 	Update(ctx context.Context, id int64, i models.MenuItem) (models.MenuItem, error)
 	List(ctx context.Context) ([]models.MenuItem, error)
+	ItemsAvailability(ctx context.Context, ids []int64) ([]models.MenuItem, error)
 	Delete(ctx context.Context, id int64) error
 }
 type RestaurantRepo interface {

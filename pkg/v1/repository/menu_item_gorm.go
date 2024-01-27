@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/nawafswe/restaurants-service/internal/models"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
@@ -44,7 +45,18 @@ func (m MenuItemRepoImpl) Delete(ctx context.Context, id int64) error {
 	//TODO implement me
 	panic("implement me")
 }
+func (m MenuItemRepoImpl) ItemsAvailability(ctx context.Context, ids []int64) ([]models.MenuItem, error) {
+	var items []models.MenuItem
+	tx := m.db.WithContext(ctx).Where("id in (?) AND is_available = ?", ids, true).Find(&items)
+	if tx.Error != nil {
+		return []models.MenuItem{}, fmt.Errorf("failed to get menu items, err: %w", tx.Error)
+	}
+	if tx.RowsAffected == 0 {
+		return []models.MenuItem{}, errors.New("invalid ids were given")
+	}
 
+	return items, nil
+}
 func NewMenuItemRepo(db *gorm.DB) interfaces.MenuItemRepo {
 	return MenuItemRepoImpl{db: db}
 }
