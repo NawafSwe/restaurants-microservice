@@ -67,7 +67,7 @@ func main() {
 	restaurantOrderRepo := repo.NewRestaurantOrderRepo(dbConn)
 	menuItemsRepo := repo.NewMenuItemRepo(dbConn)
 	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, menuItemsRepo, ps)
-	restaurantOrderUseCase := usecase.NewRestaurantOrderUseCase(ps, restaurantOrderRepo)
+	restaurantOrderUseCase := usecase.NewRestaurantOrderUseCase(ps, restaurantOrderRepo, restaurantsRepo, menuItemsRepo)
 	restaurantSaga := saga.NewRestaurantOrderSaga(ps, restaurantOrderUseCase)
 	grpcServices.NewRestaurantService(s, restaurantsUseCase)
 

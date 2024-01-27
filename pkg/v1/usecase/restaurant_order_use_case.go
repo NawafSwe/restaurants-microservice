@@ -13,18 +13,33 @@ import (
 )
 
 type RestaurantOrderUseCaseImpl struct {
-	pubSub messaging.MessageService
-	repo   interfaces.RestaurantOrderRepo
+	messageBus          messaging.MessageService
+	restaurantOrderRepo interfaces.RestaurantOrderRepo
+	restaurantRepo      interfaces.RestaurantRepo
+	menuItemsRepo       interfaces.MenuItemRepo
 }
 
 func (r RestaurantOrderUseCaseImpl) CreateNewOrder(ctx context.Context, o models.RestaurantOrder) (models.RestaurantOrder, error) {
-	// TODO: needs validation, like restaurant id, and items availability, and do these queries in bulk not n+1 query,
-	// TODO: Google about optimization for gorm
-	return r.repo.Create(ctx, o)
+	_, err := r.restaurantRepo.Get(ctx, int64(o.RestaurantId))
+	if err != nil {
+		return models.RestaurantOrder{}, fmt.Errorf("failed to create new restaurant order, err: %w", err)
+	}
+	var itemsIds []int64
+	for _, i := range o.OrderedItems {
+		itemsIds = append(itemsIds, int64(i.MenuItemId))
+	}
+	queriedItems, err := r.menuItemsRepo.ItemsAvailability(ctx, itemsIds)
+	if err != nil {
+		return models.RestaurantOrder{}, fmt.Errorf("failed to create new restaurant order, err: %w", err)
+	}
+	if len(queriedItems) != len(itemsIds) {
+		return models.RestaurantOrder{}, fmt.Errorf("the following items ids not avilable")
+	}
+	return r.restaurantOrderRepo.Create(ctx, o)
 }
 
 func (r RestaurantOrderUseCaseImpl) UpdateOrderStatus(ctx context.Context, id int64, o models.RestaurantOrder) (models.RestaurantOrder, error) {
-	updatedOrder, err := r.repo.Update(ctx, id, o)
+	updatedOrder, err := r.restaurantOrderRepo.Update(ctx, id, o)
 	if err != nil {
 		return models.RestaurantOrder{}, fmt.Errorf("failed to update order: %v, err: %v \n", id, err)
 	}
@@ -44,17 +59,19 @@ func (r RestaurantOrderUseCaseImpl) PublishUpdateOrderStatus(ctx context.Context
 	if v, ok := ctx.Value("correlation-id").(string); ok {
 		msgId = v
 	}
-	r.pubSub.PublishAsync(ctx, "orderApproved", &pubsub.Message{
+	r.messageBus.PublishAsync(ctx, "orderApproved", &pubsub.Message{
 		Data:       data,
 		Attributes: map[string]string{"correlation-id": msgId, "service": "restaurants", "host": "localhost"},
 	})
 
 }
 
-func NewRestaurantOrderUseCase(pubSub messaging.MessageService, repo interfaces.RestaurantOrderRepo) interfaces.RestaurantOrderUseCase {
+func NewRestaurantOrderUseCase(messageBus messaging.MessageService, restaurantOrderRepo interfaces.RestaurantOrderRepo, restaurantRepo interfaces.RestaurantRepo, menuItemRepo interfaces.MenuItemRepo) interfaces.RestaurantOrderUseCase {
 
 	return RestaurantOrderUseCaseImpl{
-		pubSub: pubSub,
-		repo:   repo,
+		messageBus:          messageBus,
+		restaurantOrderRepo: restaurantOrderRepo,
+		restaurantRepo:      restaurantRepo,
+		menuItemsRepo:       menuItemRepo,
 	}
 }
