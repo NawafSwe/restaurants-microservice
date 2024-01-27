@@ -3,6 +3,7 @@ package saga
 import (
 	"cloud.google.com/go/pubsub"
 	"context"
+	"github.com/nawafswe/restaurants-service/internal/models"
 	"github.com/nawafswe/restaurants-service/pkg/messaging"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 	"github.com/nawafswe/restaurants-service/pkg/v1/translator"
@@ -16,7 +17,7 @@ type RestaurantOrderSagaImpl struct {
 	restaurantOrderUseCase interfaces.RestaurantOrderUseCase
 }
 
-func NewRestaurantSaga(pubSub messaging.MessageService, useCase interfaces.RestaurantOrderUseCase) interfaces.RestaurantOrderSaga {
+func NewRestaurantOrderSaga(pubSub messaging.MessageService, useCase interfaces.RestaurantOrderUseCase) interfaces.RestaurantOrderSaga {
 	return RestaurantOrderSagaImpl{
 		pubSub:                 pubSub,
 		restaurantOrderUseCase: useCase,
@@ -49,6 +50,13 @@ func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 			return
 		}
 		log.Printf("order created successfully with id %v , awaiting restaurant approval\n", o.ID)
+		// for simplicity, I will approve the order
+		if _, err := r.restaurantOrderUseCase.UpdateOrderStatus(ctx, int64(o.ID), models.RestaurantOrder{RestaurantId: o.RestaurantId, Status: "Approved"}); err != nil {
+			log.Printf("failed to approve order with id %v, err: %v\n", o.ID, err)
+			msg.Nack()
+			return
+		}
+		log.Printf("order created successfully with id %v , and restaurant approved\n", o.ID)
 		msg.Ack()
 	})
 	if err != nil {
