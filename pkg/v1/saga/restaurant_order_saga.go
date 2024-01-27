@@ -14,13 +14,13 @@ import (
 )
 
 type RestaurantOrderSagaImpl struct {
-	pubSub                 messaging.MessageService
+	messageBus             messaging.MessageService
 	restaurantOrderUseCase interfaces.RestaurantOrderUseCase
 }
 
-func NewRestaurantOrderSaga(pubSub messaging.MessageService, useCase interfaces.RestaurantOrderUseCase) interfaces.RestaurantOrderSaga {
+func NewRestaurantOrderSaga(messageBus messaging.MessageService, useCase interfaces.RestaurantOrderUseCase) interfaces.RestaurantOrderSaga {
 	return RestaurantOrderSagaImpl{
-		pubSub:                 pubSub,
+		messageBus:             messageBus,
 		restaurantOrderUseCase: useCase,
 	}
 }
@@ -29,7 +29,7 @@ func NewRestaurantOrderSaga(pubSub messaging.MessageService, useCase interfaces.
 // a function will handle incoming customer orders and will notify the restaurant about new orders
 func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 	subId := "createOrderRequest"
-	s, err := r.pubSub.GetSubscription(ctx, subId)
+	s, err := r.messageBus.GetSubscription(ctx, subId)
 	if err != nil {
 		log.Printf("failed in ReceiveNewOrdersHandler, err: %v\n", err)
 		return

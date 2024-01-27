@@ -8,14 +8,14 @@ import (
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 )
 
-func NewRestaurantUseCase(restaurantRepo interfaces.RestaurantRepo, menuItemRepo interfaces.MenuItemRepo, pubSub messaging.MessageService) interfaces.RestaurantUseCase {
-	return RestaurantUseCase{restaurantRepo: restaurantRepo, menuItemRepo: menuItemRepo, PubSub: pubSub}
+func NewRestaurantUseCase(restaurantRepo interfaces.RestaurantRepo, menuItemRepo interfaces.MenuItemRepo, messageBus messaging.MessageService) interfaces.RestaurantUseCase {
+	return RestaurantUseCase{restaurantRepo: restaurantRepo, menuItemRepo: menuItemRepo, messageBus: messageBus}
 }
 
 type RestaurantUseCase struct {
 	restaurantRepo interfaces.RestaurantRepo
 	menuItemRepo   interfaces.MenuItemRepo
-	PubSub         messaging.MessageService
+	messageBus     messaging.MessageService
 }
 
 func (r RestaurantUseCase) Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error) {

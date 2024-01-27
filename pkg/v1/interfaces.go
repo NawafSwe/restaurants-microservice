@@ -45,8 +45,6 @@ type RestaurantOrderUseCase interface {
 	UpdateOrderStatus(ctx context.Context, id int64, o models.RestaurantOrder) (models.RestaurantOrder, error)
 }
 
-// TODO: Evolve the saga, by adding further operations to notify order microservice about changes on the order.
-
 type RestaurantOrderSaga interface {
 	ReceiveNewOrdersHandler(ctx context.Context)
 	// Should this be part of the aggregate under an operation called approve order, and after this being successful, it should be published via saga?
