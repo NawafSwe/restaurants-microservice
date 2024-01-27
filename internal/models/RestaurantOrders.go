@@ -17,5 +17,4 @@ type RestaurantOrder struct {
 	OrderId      int64          // Foreign Key of the original order recorded in the order microservice
 	OrderedItems []OrderedItems `gorm:"foreignKey:restaurant_order_id"`
 	Status       string
-	// TODO: grand total is missing here
 }
