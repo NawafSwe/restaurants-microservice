@@ -7,6 +7,7 @@ packages:
 #       select the interfaces you want mocked
       MenuItemRepo:
       RestaurantRepo:
+      RestaurantOrderRepo:
       # Modify package-level config for this specific interface (if applicable)
       #        config:
 
