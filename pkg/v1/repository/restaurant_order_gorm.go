@@ -28,6 +28,16 @@ func (r *RestaurantOrderRepoImpl) Create(ctx context.Context, o models.Restauran
 	return o, nil
 }
 func (r *RestaurantOrderRepoImpl) Update(ctx context.Context, id int64, o models.RestaurantOrder) (models.RestaurantOrder, error) {
+	tx := r.db.WithContext(ctx).Model(&o).Where("id = ?", id).Updates(map[string]any{
+		"status": o.Status,
+	})
+	if tx.Error != nil {
+		return models.RestaurantOrder{}, fmt.Errorf("failed to update order with id %v, error %w", id, tx.Error)
+	}
+	if tx.RowsAffected == 0 {
+		return models.RestaurantOrder{}, fmt.Errorf("failed to update order with id %v, please try again", id)
+	}
 
-	return models.RestaurantOrder{}, nil
+	tx.Scan(&o)
+	return o, nil
 }
