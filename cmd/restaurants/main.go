@@ -43,6 +43,7 @@ func main() {
 		}
 		srvOpts = append(srvOpts, grpc.Creds(cred))
 	}
+	srvOpts = append(srvOpts, grpcServices.WithUnaryInterceptor())
 	s := grpc.NewServer(srvOpts...)
 
 	dbConn, err := db.InitDB()
