@@ -183,6 +183,65 @@ func (_c *MockMenuItemRepo_Get_Call) RunAndReturn(run func(context.Context, int6
 	return _c
 }
 
+// ItemsAvailability provides a mock function with given fields: ctx, ids
+func (_m *MockMenuItemRepo) ItemsAvailability(ctx context.Context, ids []int64) ([]models.MenuItem, error) {
+	ret := _m.Called(ctx, ids)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ItemsAvailability")
+	}
+
+	var r0 []models.MenuItem
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, []int64) ([]models.MenuItem, error)); ok {
+		return rf(ctx, ids)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, []int64) []models.MenuItem); ok {
+		r0 = rf(ctx, ids)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]models.MenuItem)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, []int64) error); ok {
+		r1 = rf(ctx, ids)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// MockMenuItemRepo_ItemsAvailability_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ItemsAvailability'
+type MockMenuItemRepo_ItemsAvailability_Call struct {
+	*mock.Call
+}
+
+// ItemsAvailability is a helper method to define mock.On call
+//   - ctx context.Context
+//   - ids []int64
+func (_e *MockMenuItemRepo_Expecter) ItemsAvailability(ctx interface{}, ids interface{}) *MockMenuItemRepo_ItemsAvailability_Call {
+	return &MockMenuItemRepo_ItemsAvailability_Call{Call: _e.mock.On("ItemsAvailability", ctx, ids)}
+}
+
+func (_c *MockMenuItemRepo_ItemsAvailability_Call) Run(run func(ctx context.Context, ids []int64)) *MockMenuItemRepo_ItemsAvailability_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(context.Context), args[1].([]int64))
+	})
+	return _c
+}
+
+func (_c *MockMenuItemRepo_ItemsAvailability_Call) Return(_a0 []models.MenuItem, _a1 error) *MockMenuItemRepo_ItemsAvailability_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *MockMenuItemRepo_ItemsAvailability_Call) RunAndReturn(run func(context.Context, []int64) ([]models.MenuItem, error)) *MockMenuItemRepo_ItemsAvailability_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // List provides a mock function with given fields: ctx
 func (_m *MockMenuItemRepo) List(ctx context.Context) ([]models.MenuItem, error) {
 	ret := _m.Called(ctx)
