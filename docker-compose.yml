@@ -1,0 +1,35 @@
+version: "3.9"
+services:
+  restaurants-service:
+    env_file:
+      - .env
+    build:
+      dockerfile: Dockerfile
+      context: .
+      target: dev
+    volumes:
+      - .:/src/
+      - ${GOOGLE_SERVICE_PATH}:/src/google_service_account.json
+    ports:
+      - "9003:9003"
+    networks:
+      -hero:
+
+#  restaurants-db:
+#    env_file:
+#      - .env
+#    image: postgres:13-alpine
+#    volumes:
+#      - data:/var/lib/postgresql/data
+#    environment:
+#      POSTGRES_DB: ${DB_NAME}
+#      POSTGRES_USER: ${DB_USER}
+#      POSTGRES_HOST_AUTH_METHOD: trust
+#    networks:
+#      -hero:
+#volumes:
+#  data:
+networks:
+  -hero:
+    name: hero
+    driver: bridge
