@@ -46,12 +46,13 @@ func main() {
 	srvOpts = append(srvOpts, grpcServices.WithUnaryInterceptor())
 	s := grpc.NewServer(srvOpts...)
 
+	ctx, cancel := context.WithCancel(context.Background())
 	dbConn, err := db.InitDB()
 	if err != nil {
 		log.Fatalf("failed to connect to db, err: %v\n", err)
 	}
 	// inject dependencies
-	ps := messaging.New(os.Getenv("GOOGLE_PROJECT_ID"))
+	ps := messaging.New(ctx, os.Getenv("GOOGLE_PROJECT_ID"))
 	// on main exist make sure to prevent resources leaks and close the connection of pubsub client
 	defer func(C messaging.MessageService) {
 		if v, ok := ps.(messaging.MessageServiceImpl); ok {
@@ -73,7 +74,6 @@ func main() {
 
 	var wg sync.WaitGroup
 	wg.Add(2)
-	ctx, cancel := context.WithCancel(context.Background())
 	go func() {
 		defer wg.Done()
 		restaurantSaga.ReceiveNewOrdersHandler(ctx)
