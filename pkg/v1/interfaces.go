@@ -48,6 +48,4 @@ type RestaurantOrderUseCase interface {
 
 type RestaurantOrderSaga interface {
 	ReceiveNewOrdersHandler(ctx context.Context)
-	// Should this be part of the aggregate under an operation called approve order, and after this being successful, it should be published via saga?
-	//PublishOrderApproval(ctx context.Context, order models.RestaurantOrder)
 }
