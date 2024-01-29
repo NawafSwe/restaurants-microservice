@@ -59,5 +59,9 @@ func (r RestaurantUseCase) AddMenuItem(ctx context.Context, i models.MenuItem) (
 	return r.menuItemRepo.Create(ctx, i)
 }
 func (r RestaurantUseCase) UpdateMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
+	if _, err := r.restaurantRepo.Get(ctx, int64(i.RestaurantId)); err != nil {
+		return models.MenuItem{}, fmt.Errorf("failed to update menu item, invalid restaurant id given, err: %v", err)
+	}
+
 	return models.MenuItem{}, nil
 }

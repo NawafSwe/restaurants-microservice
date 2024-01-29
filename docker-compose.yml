@@ -1,6 +1,7 @@
 version: "3.9"
 services:
   restaurants-service:
+    container_name: "restaurants-service"
     env_file:
       - .env
     build:
