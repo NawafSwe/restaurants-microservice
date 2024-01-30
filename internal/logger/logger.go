@@ -16,10 +16,6 @@ type Logger interface {
 func getConfiguredLogger() *logrus.Logger {
 	l := logrus.New()
 	l.SetFormatter(&logrus.JSONFormatter{})
-	l.WithFields(logrus.Fields{
-		"hostname": "localhost-1",
-		"appname":  "restaurants-service",
-	})
 	l.SetLevel(logrus.DebugLevel)
 	return l
 }
