@@ -12,6 +12,10 @@ import (
 	"log"
 )
 
+// maybe simplifying this into a service to coordinate specific operation and utilize those dependencies
+//when needed only, and keep the RestaurantOrderUseCaseImpl too focused on itself
+// But sure this will introduce additional layer = added complexity
+
 type RestaurantOrderUseCaseImpl struct {
 	messageBus          messaging.MessageService
 	restaurantOrderRepo interfaces.RestaurantOrderRepo
