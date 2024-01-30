@@ -25,6 +25,9 @@ import (
 var port = flag.Int("port", 9003, "grpc connection port")
 
 func main() {
+	// enable tracing
+	//tracer.Start()
+	//defer tracer.Stop()
 	if err := godotenv.Load(".env"); err != nil {
 		log.Fatalf("failed to load .env file\n")
 	}
@@ -44,7 +47,12 @@ func main() {
 		}
 		srvOpts = append(srvOpts, grpc.Creds(cred))
 	}
+	//serverTrace := grpctrace.UnaryServerInterceptor(
+	//	grpctrace.WithServiceName("RestaurantService"),
+	//	grpctrace.WithStreamMessages(false),
+	//)
 	srvOpts = append(srvOpts, grpcServices.WithUnaryInterceptor())
+	//srvOpts = append(srvOpts, grpc.UnaryInterceptor(serverTrace))
 	s := grpc.NewServer(srvOpts...)
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -73,7 +81,6 @@ func main() {
 	restaurantOrderUseCase := usecase.NewRestaurantOrderUseCase(ps, restaurantOrderRepo, restaurantsRepo, menuItemsRepo)
 	restaurantSaga := saga.NewRestaurantOrderSaga(ps, restaurantOrderUseCase)
 	grpcServices.NewRestaurantService(s, restaurantsUseCase, l)
-
 	var wg sync.WaitGroup
 	wg.Add(2)
 	go func() {
