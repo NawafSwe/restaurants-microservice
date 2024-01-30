@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"github.com/nawafswe/restaurants-service/internal/logger"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 	"github.com/nawafswe/restaurants-service/pkg/v1/translator"
 	pb "github.com/nawafswe/restaurants-service/proto"
@@ -9,15 +10,17 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
+	"time"
 )
 
 type RestaurantService struct {
 	pb.UnimplementedRestaurantServiceServer
 	UseCase interfaces.RestaurantUseCase
+	logger  logger.Logger
 }
 
-func NewRestaurantService(s grpc.ServiceRegistrar, useCase interfaces.RestaurantUseCase) {
-	srv := RestaurantService{UseCase: useCase}
+func NewRestaurantService(s grpc.ServiceRegistrar, useCase interfaces.RestaurantUseCase, logger logger.Logger) {
+	srv := RestaurantService{UseCase: useCase, logger: logger}
 	pb.RegisterRestaurantServiceServer(s, &srv)
 }
 
@@ -34,6 +37,11 @@ func (r *RestaurantService) ListRestaurants(ctx context.Context, _ *emptypb.Empt
 }
 
 func (r *RestaurantService) CreateRestaurant(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
+	r.logger.Info(map[string]any{
+		"Process":        "CreateRestaurant",
+		"time":           time.Now(),
+		"correlation-id": ctx.Value("correlation-id"),
+	}, "Executing CreateRestaurant RPC")
 	createdRestaurant, err := r.UseCase.Create(ctx, translator.ToDomainRestaurant(in))
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "failed to create a new restaurant, err: %v", err)

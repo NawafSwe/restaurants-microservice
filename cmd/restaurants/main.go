@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"github.com/nawafswe/restaurants-service/internal/logger"
 	grpcServices "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
 	"github.com/nawafswe/restaurants-service/pkg/v1/saga"
 	"log"
@@ -70,7 +71,7 @@ func main() {
 	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, menuItemsRepo, ps)
 	restaurantOrderUseCase := usecase.NewRestaurantOrderUseCase(ps, restaurantOrderRepo, restaurantsRepo, menuItemsRepo)
 	restaurantSaga := saga.NewRestaurantOrderSaga(ps, restaurantOrderUseCase)
-	grpcServices.NewRestaurantService(s, restaurantsUseCase)
+	grpcServices.NewRestaurantService(s, restaurantsUseCase, logger.NewLogger())
 
 	var wg sync.WaitGroup
 	wg.Add(2)
