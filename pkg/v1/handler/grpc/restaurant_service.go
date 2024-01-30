@@ -37,15 +37,21 @@ func (r *RestaurantService) ListRestaurants(ctx context.Context, _ *emptypb.Empt
 }
 
 func (r *RestaurantService) CreateRestaurant(ctx context.Context, in *pb.Restaurant) (*pb.Restaurant, error) {
+	start := time.Now()
 	r.logger.Info(map[string]any{
-		"Process":        "CreateRestaurant",
-		"time":           time.Now(),
+		"process":        "CreateRestaurant",
+		"time":           start,
 		"correlation-id": ctx.Value("correlation-id"),
 	}, "Executing CreateRestaurant RPC")
 	createdRestaurant, err := r.UseCase.Create(ctx, translator.ToDomainRestaurant(in))
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "failed to create a new restaurant, err: %v", err)
 	}
+	r.logger.Info(map[string]any{
+		"process":        "CreateRestaurant",
+		"time":           time.Since(start),
+		"correlation-id": ctx.Value("correlation-id"),
+	}, "Finished Executing CreateRestaurant RPC")
 	return translator.FromDomainRestaurant(createdRestaurant), nil
 }
 

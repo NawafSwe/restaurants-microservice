@@ -65,13 +65,14 @@ func main() {
 		}
 		log.Printf("recieved message service is not kind of google pubsub")
 	}(ps)
+	l := logger.NewLogger()
 	restaurantsRepo := repo.NewRestaurantRepo(dbConn)
 	restaurantOrderRepo := repo.NewRestaurantOrderRepo(dbConn)
 	menuItemsRepo := repo.NewMenuItemRepo(dbConn)
 	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, menuItemsRepo, ps)
 	restaurantOrderUseCase := usecase.NewRestaurantOrderUseCase(ps, restaurantOrderRepo, restaurantsRepo, menuItemsRepo)
 	restaurantSaga := saga.NewRestaurantOrderSaga(ps, restaurantOrderUseCase)
-	grpcServices.NewRestaurantService(s, restaurantsUseCase, logger.NewLogger())
+	grpcServices.NewRestaurantService(s, restaurantsUseCase, l)
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -83,6 +84,10 @@ func main() {
 		// stop google pub sub listeners
 		defer cancel()
 		defer wg.Done()
+		l.Info(map[string]any{
+			"hostname": "localhost-1",
+			"appname":  "restaurants-service",
+		}, "Service info")
 		log.Printf("server is up and running at: %v\n", *port)
 		if err := s.Serve(lis); err != nil {
 			log.Fatalf("failed to start a grpc server, err: %v\n", err)
