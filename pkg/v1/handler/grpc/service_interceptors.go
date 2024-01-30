@@ -21,12 +21,13 @@ func ServiceInterceptors(ctx context.Context,
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "request has no correlation-id")
 	}
+	// this will call the actual logic
 	h, err := handler(ctx, req)
 	grpclog.Info("Request - Method:%s\tDuration:%s\tError:%v\n",
 		info.FullMethod,
 		time.Since(start),
 		err)
-
+	// returning back response to caller
 	return h, err
 }
 
