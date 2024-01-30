@@ -38,3 +38,4 @@ vendor/
 ssl
 client
 google_service_account.json
+ddagent-install.log
