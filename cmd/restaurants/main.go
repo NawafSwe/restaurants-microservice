@@ -7,6 +7,7 @@ import (
 	"github.com/nawafswe/restaurants-service/internal/logger"
 	grpcServices "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
 	"github.com/nawafswe/restaurants-service/pkg/v1/saga"
+	"gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
 	"log"
 	"net"
 	"os"
@@ -25,12 +26,18 @@ import (
 var port = flag.Int("port", 9003, "grpc connection port")
 
 func main() {
-	// enable tracing
-	//tracer.Start()
-	//defer tracer.Stop()
 	if err := godotenv.Load(".env"); err != nil {
 		log.Fatalf("failed to load .env file\n")
 	}
+
+	// enable tracing
+	tracer.Start(
+		tracer.WithEnv(os.Getenv("DD_ENV")),
+		tracer.WithService(os.Getenv("SERVICE_NAME")),
+		tracer.WithServiceVersion(os.Getenv("DD_VERSION")),
+		tracer.WithAgentAddr(os.Getenv("DD_ADDR")),
+	)
+	defer tracer.Stop()
 
 	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", *port))
 	if err != nil {
