@@ -86,7 +86,7 @@ func main() {
 	menuItemsRepo := repo.NewMenuItemRepo(dbConn)
 	restaurantsUseCase := usecase.NewRestaurantUseCase(restaurantsRepo, menuItemsRepo, ps)
 	restaurantOrderUseCase := usecase.NewRestaurantOrderUseCase(ps, restaurantOrderRepo, restaurantsRepo, menuItemsRepo)
-	restaurantSaga := saga.NewRestaurantOrderSaga(ps, restaurantOrderUseCase)
+	restaurantSaga := saga.NewRestaurantOrderSaga(ps, restaurantOrderUseCase, l)
 	grpcServices.NewRestaurantService(s, restaurantsUseCase, l)
 	var wg sync.WaitGroup
 	wg.Add(2)

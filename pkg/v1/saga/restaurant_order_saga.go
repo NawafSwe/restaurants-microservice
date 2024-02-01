@@ -3,25 +3,32 @@ package saga
 import (
 	"cloud.google.com/go/pubsub"
 	"context"
+	"fmt"
 	"github.com/nawafswe/restaurants-service/contextWrapper"
+	"github.com/nawafswe/restaurants-service/internal/logger"
 	"github.com/nawafswe/restaurants-service/internal/models"
 	"github.com/nawafswe/restaurants-service/pkg/messaging"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 	"github.com/nawafswe/restaurants-service/pkg/v1/translator"
 	pb "github.com/nawafswe/restaurants-service/proto"
 	"google.golang.org/protobuf/proto"
+	"gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
 	"log"
+	"os"
+	"time"
 )
 
 type RestaurantOrderSagaImpl struct {
 	messageBus             messaging.MessageService
 	restaurantOrderUseCase interfaces.RestaurantOrderUseCase
+	l                      logger.Logger
 }
 
-func NewRestaurantOrderSaga(messageBus messaging.MessageService, useCase interfaces.RestaurantOrderUseCase) interfaces.RestaurantOrderSaga {
+func NewRestaurantOrderSaga(messageBus messaging.MessageService, useCase interfaces.RestaurantOrderUseCase, l logger.Logger) interfaces.RestaurantOrderSaga {
 	return RestaurantOrderSagaImpl{
 		messageBus:             messageBus,
 		restaurantOrderUseCase: useCase,
+		l:                      l,
 	}
 }
 
@@ -29,14 +36,26 @@ func NewRestaurantOrderSaga(messageBus messaging.MessageService, useCase interfa
 // a function will handle incoming customer orders and will notify the restaurant about new orders
 func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 	subId := "createOrderRequest"
+	processName := "ReceiveNewOrdersHandler"
+	r.l.Info(map[string]any{
+		"process": processName,
+		"time":    time.Now(),
+		"subId":   subId,
+	}, "Listing for incoming orders")
 	s, err := r.messageBus.GetSubscription(ctx, subId)
 	if err != nil {
-		log.Printf("failed in ReceiveNewOrdersHandler, err: %v\n", err)
+		r.l.Error(map[string]any{
+			"Error": fmt.Sprintf("failed in ReceiveNewOrdersHandler, err: %v", err.Error()),
+			"time":  time.Now(),
+		}, "")
 		return
 	}
-	log.Printf("========= Receiving new Messages for %v =========\n", subId)
 	err = s.Receive(ctx, func(contextOperation context.Context, msg *pubsub.Message) {
 		msgId := msg.Attributes["correlation-id"]
+		span, _ := tracer.StartSpanFromContext(ctx, processName)
+		defer span.Finish()
+
+		start := time.Now()
 		log.Printf("========= Received message with id %v =========\n", msgId)
 		contextOperation = contextWrapper.WithCorrelationId(context.Background(), msgId)
 		var order pb.Order
@@ -45,6 +64,13 @@ func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 			msg.Nack()
 			return
 		}
+		r.l.Info(map[string]any{
+			"process":        processName,
+			"context":        fmt.Sprintf("Handling ReceiveNewOrdersHandler for orderId: %v, corrleation-id: %v", order.OrderId, msgId),
+			"correlation-id": msgId,
+			"service":        os.Getenv("SERVICE_NAME"),
+			"time":           time.Since(start),
+		}, "Processing incoming order")
 		o, err := r.restaurantOrderUseCase.CreateNewOrder(contextOperation, translator.ToDomainRestaurantOrder(&order))
 		if err != nil {
 			log.Printf("failed to create order for restaurant with id %v, due to the following err %v\n", order.RestaurantId, err)
@@ -58,7 +84,14 @@ func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 			msg.Nack()
 			return
 		}
-		log.Printf("order created successfully with id %v , and restaurant approved\n", o.ID)
+
+		r.l.Info(map[string]any{
+			"process":        processName,
+			"context":        fmt.Sprintf("restaurantId: %v approved the incoming order %v succesfully", o.RestaurantId, o.OrderId),
+			"correlation-id": msgId,
+			"service":        os.Getenv("SERVICE_NAME"),
+			"time":           time.Since(start),
+		}, "Order processed")
 		msg.Ack()
 	})
 	if err != nil {
