@@ -11,6 +11,7 @@ services:
     volumes:
       - .:/src/
       - ${GOOGLE_SERVICE_PATH}:/src/google_service_account.json
+      - ./app.log:/src/app.log
     ports:
       - "9003:9003"
     networks:
@@ -40,7 +41,7 @@ services:
 #    networks:
 #      -hero:
 #volumes:
-#  data:
+  #data:
 networks:
   -hero:
     name: hero

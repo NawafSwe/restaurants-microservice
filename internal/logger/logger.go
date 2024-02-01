@@ -2,6 +2,9 @@ package logger
 
 import (
 	"github.com/sirupsen/logrus"
+	"io"
+	"log"
+	"os"
 )
 
 type Logger interface {
@@ -16,6 +19,12 @@ type Logger interface {
 func getConfiguredLogger() *logrus.Logger {
 	l := logrus.New()
 	l.SetFormatter(&logrus.JSONFormatter{})
+	f, err := os.OpenFile("app.log", os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+	if err != nil {
+		log.Fatalf("failed to create a log file, err: %v", err)
+	}
+	// writing to log file and to datadog which is automatically will take what is written to os.Stdout
+	l.SetOutput(io.MultiWriter(os.Stdout, f))
 	l.SetLevel(logrus.DebugLevel)
 	return l
 }
