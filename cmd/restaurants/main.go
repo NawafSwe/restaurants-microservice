@@ -4,23 +4,23 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"github.com/joho/godotenv"
+	"github.com/nawafswe/restaurants-service/internal/db"
 	"github.com/nawafswe/restaurants-service/internal/logger"
+	"github.com/nawafswe/restaurants-service/pkg/messaging"
 	grpcServices "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
+	repo "github.com/nawafswe/restaurants-service/pkg/v1/repository"
 	"github.com/nawafswe/restaurants-service/pkg/v1/saga"
+	"github.com/nawafswe/restaurants-service/pkg/v1/usecase"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 	"gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
 	"log"
 	"net"
 	"os"
 	"strconv"
 	"sync"
-
-	"github.com/joho/godotenv"
-	"github.com/nawafswe/restaurants-service/internal/db"
-	"github.com/nawafswe/restaurants-service/pkg/messaging"
-	repo "github.com/nawafswe/restaurants-service/pkg/v1/repository"
-	"github.com/nawafswe/restaurants-service/pkg/v1/usecase"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials"
+	"time"
 )
 
 var port = flag.Int("port", 9003, "grpc connection port")
@@ -101,7 +101,7 @@ func main() {
 		l.Info(map[string]any{
 			"hostname": "localhost-1",
 			"appname":  "restaurants-service",
-		}, "Service info")
+		}, fmt.Sprintf("service startup at %v ", time.Now().GoString()))
 		log.Printf("server is up and running at: %v\n", *port)
 		if err := s.Serve(lis); err != nil {
 			log.Fatalf("failed to start a grpc server, err: %v\n", err)
