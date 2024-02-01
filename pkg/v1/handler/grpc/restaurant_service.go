@@ -45,6 +45,7 @@ func (r *RestaurantService) CreateRestaurant(ctx context.Context, in *pb.Restaur
 	}, "Executing CreateRestaurant RPC")
 	createdRestaurant, err := r.UseCase.Create(ctx, translator.ToDomainRestaurant(in))
 	if err != nil {
+		r.logger.Error(map[string]any{"process": "CreateRestaurant", "error": err.Error(), "correlation-id": ctx.Value("correlation-id"), "time": time.Since(start)}, "failed create new restaurant")
 		return nil, status.Errorf(codes.InvalidArgument, "failed to create a new restaurant, err: %v", err)
 	}
 	r.logger.Info(map[string]any{
