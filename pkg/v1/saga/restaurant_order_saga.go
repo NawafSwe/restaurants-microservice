@@ -52,6 +52,7 @@ func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 	}
 	err = s.Receive(ctx, func(contextOperation context.Context, msg *pubsub.Message) {
 		msgId := msg.Attributes["correlation-id"]
+		// TODO: explore datadog traces, and search about the integration with google pub-sub, you may not need to spin a trace in this situation.
 		span, _ := tracer.StartSpanFromContext(ctx, processName)
 		defer span.Finish()
 

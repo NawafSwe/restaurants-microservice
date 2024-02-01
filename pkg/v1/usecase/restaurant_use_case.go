@@ -8,6 +8,8 @@ import (
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 )
 
+// TODO: Implement the menu item logic, and consider adding new rpc services to execute those use cases
+
 func NewRestaurantUseCase(restaurantRepo interfaces.RestaurantRepo, menuItemRepo interfaces.MenuItemRepo, messageBus messaging.MessageService) interfaces.RestaurantUseCase {
 	return RestaurantUseCase{restaurantRepo: restaurantRepo, menuItemRepo: menuItemRepo, messageBus: messageBus}
 }
