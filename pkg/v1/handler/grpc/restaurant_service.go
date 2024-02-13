@@ -2,7 +2,7 @@ package grpc
 
 import (
 	"context"
-	"github.com/nawafswe/restaurants-service/internal/logger"
+	"github.com/nawafswe/restaurants-service/pkg/logger"
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 	"github.com/nawafswe/restaurants-service/pkg/v1/translator"
 	pb "github.com/nawafswe/restaurants-service/proto"

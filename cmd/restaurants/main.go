@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"github.com/joho/godotenv"
 	"github.com/nawafswe/restaurants-service/internal/db"
-	"github.com/nawafswe/restaurants-service/internal/logger"
+	"github.com/nawafswe/restaurants-service/pkg/logger"
 	"github.com/nawafswe/restaurants-service/pkg/messaging"
 	grpcServices "github.com/nawafswe/restaurants-service/pkg/v1/handler/grpc"
 	repo "github.com/nawafswe/restaurants-service/pkg/v1/repository"
