@@ -36,9 +36,16 @@ func (m MenuItemRepoImpl) Update(ctx context.Context, id int64, i models.MenuIte
 	panic("implement me")
 }
 
-func (m MenuItemRepoImpl) List(ctx context.Context) ([]models.MenuItem, error) {
-	//TODO implement me
-	panic("implement me")
+func (m MenuItemRepoImpl) List(ctx context.Context, restaurantId int64) ([]models.MenuItem, error) {
+	var items []models.MenuItem
+	tx := m.db.WithContext(ctx).Model(&models.MenuItem{}).Where("restaurant_id = ?", restaurantId)
+
+	if tx.Error != nil {
+		return []models.MenuItem{}, fmt.Errorf("failed reteriving menu items, err: %w", tx.Error)
+	}
+	tx.Scan(&items)
+	return items, nil
+
 }
 
 func (m MenuItemRepoImpl) Delete(ctx context.Context, id int64) error {

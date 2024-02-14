@@ -90,3 +90,16 @@ func (r *RestaurantService) AddMenuItem(ctx context.Context, in *pb.MenuItem) (*
 	}
 	return translator.FromDomainRestaurantItem(i), nil
 }
+
+func (r *RestaurantService) ListMenuItems(ctx context.Context, in *pb.RestaurantId) (*pb.MenuItemList, error) {
+	i, err := r.UseCase.ListMenuItems(ctx, in.Id)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	r.logger.Info(map[string]any{"items": i}, "")
+	var items pb.MenuItemList
+	for _, item := range i {
+		items.MenuItems = append(items.MenuItems, translator.FromDomainRestaurantItem(item))
+	}
+	return &items, nil
+}
