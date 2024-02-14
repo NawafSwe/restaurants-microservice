@@ -127,9 +127,9 @@ func (_c *MockMenuItemRepo_Delete_Call) RunAndReturn(run func(context.Context, i
 	return _c
 }
 
-// Get provides a mock function with given fields: ctx, id
-func (_m *MockMenuItemRepo) Get(ctx context.Context, id int64) (models.MenuItem, error) {
-	ret := _m.Called(ctx, id)
+// Get provides a mock function with given fields: ctx, id, restaurantId
+func (_m *MockMenuItemRepo) Get(ctx context.Context, id int64, restaurantId int64) (models.MenuItem, error) {
+	ret := _m.Called(ctx, id, restaurantId)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Get")
@@ -137,17 +137,17 @@ func (_m *MockMenuItemRepo) Get(ctx context.Context, id int64) (models.MenuItem,
 
 	var r0 models.MenuItem
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, int64) (models.MenuItem, error)); ok {
-		return rf(ctx, id)
+	if rf, ok := ret.Get(0).(func(context.Context, int64, int64) (models.MenuItem, error)); ok {
+		return rf(ctx, id, restaurantId)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, int64) models.MenuItem); ok {
-		r0 = rf(ctx, id)
+	if rf, ok := ret.Get(0).(func(context.Context, int64, int64) models.MenuItem); ok {
+		r0 = rf(ctx, id, restaurantId)
 	} else {
 		r0 = ret.Get(0).(models.MenuItem)
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, int64) error); ok {
-		r1 = rf(ctx, id)
+	if rf, ok := ret.Get(1).(func(context.Context, int64, int64) error); ok {
+		r1 = rf(ctx, id, restaurantId)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -163,13 +163,14 @@ type MockMenuItemRepo_Get_Call struct {
 // Get is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id int64
-func (_e *MockMenuItemRepo_Expecter) Get(ctx interface{}, id interface{}) *MockMenuItemRepo_Get_Call {
-	return &MockMenuItemRepo_Get_Call{Call: _e.mock.On("Get", ctx, id)}
+//   - restaurantId int64
+func (_e *MockMenuItemRepo_Expecter) Get(ctx interface{}, id interface{}, restaurantId interface{}) *MockMenuItemRepo_Get_Call {
+	return &MockMenuItemRepo_Get_Call{Call: _e.mock.On("Get", ctx, id, restaurantId)}
 }
 
-func (_c *MockMenuItemRepo_Get_Call) Run(run func(ctx context.Context, id int64)) *MockMenuItemRepo_Get_Call {
+func (_c *MockMenuItemRepo_Get_Call) Run(run func(ctx context.Context, id int64, restaurantId int64)) *MockMenuItemRepo_Get_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].(int64))
+		run(args[0].(context.Context), args[1].(int64), args[2].(int64))
 	})
 	return _c
 }
@@ -179,7 +180,7 @@ func (_c *MockMenuItemRepo_Get_Call) Return(_a0 models.MenuItem, _a1 error) *Moc
 	return _c
 }
 
-func (_c *MockMenuItemRepo_Get_Call) RunAndReturn(run func(context.Context, int64) (models.MenuItem, error)) *MockMenuItemRepo_Get_Call {
+func (_c *MockMenuItemRepo_Get_Call) RunAndReturn(run func(context.Context, int64, int64) (models.MenuItem, error)) *MockMenuItemRepo_Get_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -302,9 +303,9 @@ func (_c *MockMenuItemRepo_List_Call) RunAndReturn(run func(context.Context, int
 	return _c
 }
 
-// Update provides a mock function with given fields: ctx, id, i
-func (_m *MockMenuItemRepo) Update(ctx context.Context, id int64, i models.MenuItem) (models.MenuItem, error) {
-	ret := _m.Called(ctx, id, i)
+// Update provides a mock function with given fields: ctx, i
+func (_m *MockMenuItemRepo) Update(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
+	ret := _m.Called(ctx, i)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Update")
@@ -312,17 +313,17 @@ func (_m *MockMenuItemRepo) Update(ctx context.Context, id int64, i models.MenuI
 
 	var r0 models.MenuItem
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, int64, models.MenuItem) (models.MenuItem, error)); ok {
-		return rf(ctx, id, i)
+	if rf, ok := ret.Get(0).(func(context.Context, models.MenuItem) (models.MenuItem, error)); ok {
+		return rf(ctx, i)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, int64, models.MenuItem) models.MenuItem); ok {
-		r0 = rf(ctx, id, i)
+	if rf, ok := ret.Get(0).(func(context.Context, models.MenuItem) models.MenuItem); ok {
+		r0 = rf(ctx, i)
 	} else {
 		r0 = ret.Get(0).(models.MenuItem)
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, int64, models.MenuItem) error); ok {
-		r1 = rf(ctx, id, i)
+	if rf, ok := ret.Get(1).(func(context.Context, models.MenuItem) error); ok {
+		r1 = rf(ctx, i)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -337,15 +338,14 @@ type MockMenuItemRepo_Update_Call struct {
 
 // Update is a helper method to define mock.On call
 //   - ctx context.Context
-//   - id int64
 //   - i models.MenuItem
-func (_e *MockMenuItemRepo_Expecter) Update(ctx interface{}, id interface{}, i interface{}) *MockMenuItemRepo_Update_Call {
-	return &MockMenuItemRepo_Update_Call{Call: _e.mock.On("Update", ctx, id, i)}
+func (_e *MockMenuItemRepo_Expecter) Update(ctx interface{}, i interface{}) *MockMenuItemRepo_Update_Call {
+	return &MockMenuItemRepo_Update_Call{Call: _e.mock.On("Update", ctx, i)}
 }
 
-func (_c *MockMenuItemRepo_Update_Call) Run(run func(ctx context.Context, id int64, i models.MenuItem)) *MockMenuItemRepo_Update_Call {
+func (_c *MockMenuItemRepo_Update_Call) Run(run func(ctx context.Context, i models.MenuItem)) *MockMenuItemRepo_Update_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].(int64), args[2].(models.MenuItem))
+		run(args[0].(context.Context), args[1].(models.MenuItem))
 	})
 	return _c
 }
@@ -355,7 +355,7 @@ func (_c *MockMenuItemRepo_Update_Call) Return(_a0 models.MenuItem, _a1 error) *
 	return _c
 }
 
-func (_c *MockMenuItemRepo_Update_Call) RunAndReturn(run func(context.Context, int64, models.MenuItem) (models.MenuItem, error)) *MockMenuItemRepo_Update_Call {
+func (_c *MockMenuItemRepo_Update_Call) RunAndReturn(run func(context.Context, models.MenuItem) (models.MenuItem, error)) *MockMenuItemRepo_Update_Call {
 	_c.Call.Return(run)
 	return _c
 }
