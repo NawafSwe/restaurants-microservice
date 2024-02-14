@@ -15,6 +15,7 @@ import (
 	"gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
 	"log"
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -52,10 +53,14 @@ func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 	}
 	err = s.Receive(ctx, func(contextOperation context.Context, msg *pubsub.Message) {
 		msgId := msg.Attributes["correlation-id"]
-		// TODO: explore datadog traces, and search about the integration with google pub-sub, you may not need to spin a trace in this situation.
-		span, _ := tracer.StartSpanFromContext(ctx, processName)
-		defer span.Finish()
-
+		var spanOpts []tracer.StartSpanOption
+		// bit-size 64 because it is unsigned int of 64
+		if spanId, err := strconv.ParseUint(msg.Attributes["spanId"], 10, 64); err == nil {
+			r.l.Info(map[string]any{"processedSpan": spanId}, "")
+			spanOpts = append(spanOpts, tracer.WithSpanID(spanId))
+		}
+		s, _ := tracer.StartSpanFromContext(ctx, processName, spanOpts...)
+		defer s.Finish()
 		start := time.Now()
 		log.Printf("========= Received message with id %v =========\n", msgId)
 		contextOperation = contextWrapper.WithCorrelationId(context.Background(), msgId)
@@ -69,6 +74,7 @@ func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 			"process":        processName,
 			"context":        fmt.Sprintf("Handling ReceiveNewOrdersHandler for orderId: %v, corrleation-id: %v", order.OrderId, msgId),
 			"correlation-id": msgId,
+			"spanId":         msg.Attributes["spanId"],
 			"service":        os.Getenv("SERVICE_NAME"),
 			"time":           time.Since(start),
 		}, "Processing incoming order")
