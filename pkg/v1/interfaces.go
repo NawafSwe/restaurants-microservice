@@ -15,7 +15,7 @@ type MenuItemRepo interface {
 	Update(ctx context.Context, id int64, i models.MenuItem) (models.MenuItem, error)
 	List(ctx context.Context, restaurantId int64) ([]models.MenuItem, error)
 	ItemsAvailability(ctx context.Context, ids []int64) ([]models.MenuItem, error)
-	Delete(ctx context.Context, id int64) error
+	Delete(ctx context.Context, id int64, restaurantId int64) error
 }
 type RestaurantRepo interface {
 	Create(ctx context.Context, i models.Restaurant) (models.Restaurant, error)
@@ -36,7 +36,7 @@ type RestaurantUseCase interface {
 
 	ListMenuItems(ctx context.Context, restaurantId int64) ([]models.MenuItem, error)
 	GetMenuItem(ctx context.Context, id int64) (models.MenuItem, error)
-	DeleteMenuItem(ctx context.Context, id int64) (models.MenuItem, error)
+	DeleteMenuItem(ctx context.Context, item models.MenuItem) error
 	AddMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
 	UpdateMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error)
 }

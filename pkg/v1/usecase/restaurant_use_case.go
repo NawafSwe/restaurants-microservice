@@ -49,8 +49,8 @@ func (r RestaurantUseCase) GetMenuItem(ctx context.Context, id int64) (models.Me
 	return models.MenuItem{}, nil
 }
 
-func (r RestaurantUseCase) DeleteMenuItem(ctx context.Context, id int64) (models.MenuItem, error) {
-	return models.MenuItem{}, nil
+func (r RestaurantUseCase) DeleteMenuItem(ctx context.Context, item models.MenuItem) error {
+	return r.menuItemRepo.Delete(ctx, int64(item.ID), int64(item.RestaurantId))
 }
 
 func (r RestaurantUseCase) AddMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {

@@ -48,9 +48,16 @@ func (m MenuItemRepoImpl) List(ctx context.Context, restaurantId int64) ([]model
 
 }
 
-func (m MenuItemRepoImpl) Delete(ctx context.Context, id int64) error {
-	//TODO implement me
-	panic("implement me")
+func (m MenuItemRepoImpl) Delete(ctx context.Context, id int64, restaurantId int64) error {
+
+	tx := m.db.WithContext(ctx).Model(&models.MenuItem{}).Delete(&models.MenuItem{}, "restaurant_id = ? AND id = ? ", restaurantId, id)
+	if tx.Error != nil {
+		return fmt.Errorf("failed to fetch menu items for restaurant with id %v, err: %w", restaurantId, tx.Error)
+	}
+	if tx.RowsAffected == 0 {
+		return fmt.Errorf("no matched menu items for menu item id %v and restaurant id %v", id, restaurantId)
+	}
+	return nil
 }
 func (m MenuItemRepoImpl) ItemsAvailability(ctx context.Context, ids []int64) ([]models.MenuItem, error) {
 	var items []models.MenuItem
