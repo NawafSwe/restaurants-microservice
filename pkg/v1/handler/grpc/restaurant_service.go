@@ -111,3 +111,11 @@ func (r *RestaurantService) DeleteMenuItem(ctx context.Context, in *pb.MenuItem)
 	return &emptypb.Empty{}, nil
 
 }
+
+func (r *RestaurantService) UpdateMenuItem(ctx context.Context, in *pb.MenuItem) (*pb.MenuItem, error) {
+	i, err := r.UseCase.UpdateMenuItem(ctx, translator.ToDomainRestaurantItem(in))
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return translator.FromDomainRestaurantItem(i), nil
+}

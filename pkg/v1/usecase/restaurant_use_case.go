@@ -8,8 +8,6 @@ import (
 	interfaces "github.com/nawafswe/restaurants-service/pkg/v1"
 )
 
-// TODO: Implement the menu item logic, and consider adding new rpc services to execute those use cases
-
 func NewRestaurantUseCase(restaurantRepo interfaces.RestaurantRepo, menuItemRepo interfaces.MenuItemRepo, messageBus messaging.MessageService) interfaces.RestaurantUseCase {
 	return RestaurantUseCase{restaurantRepo: restaurantRepo, menuItemRepo: menuItemRepo, messageBus: messageBus}
 }
@@ -61,9 +59,9 @@ func (r RestaurantUseCase) AddMenuItem(ctx context.Context, i models.MenuItem) (
 	return r.menuItemRepo.Create(ctx, i)
 }
 func (r RestaurantUseCase) UpdateMenuItem(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
-	if _, err := r.restaurantRepo.Get(ctx, int64(i.RestaurantId)); err != nil {
-		return models.MenuItem{}, fmt.Errorf("failed to update menu item, invalid restaurant id given, err: %v", err)
+	if _, err := r.menuItemRepo.Get(ctx, int64(i.ID), int64(i.RestaurantId)); err != nil {
+		return models.MenuItem{}, fmt.Errorf("failed to update menu item, invalid restaurant or menu item id given, err: %v", err)
 	}
 
-	return models.MenuItem{}, nil
+	return r.menuItemRepo.Update(ctx, i)
 }

@@ -26,14 +26,35 @@ func (m MenuItemRepoImpl) Create(ctx context.Context, i models.MenuItem) (models
 	return i, nil
 }
 
-func (m MenuItemRepoImpl) Get(ctx context.Context, id int64) (models.MenuItem, error) {
-	//TODO implement me
-	panic("implement me")
+func (m MenuItemRepoImpl) Get(ctx context.Context, id int64, restaurantId int64) (models.MenuItem, error) {
+	var item models.MenuItem
+	tx := m.db.WithContext(ctx).Find(&item, "id = ? AND restaurant_id = ?", id, restaurantId)
+	if tx.Error != nil {
+		return models.MenuItem{}, fmt.Errorf("failed to get menu item, err: %w", tx.Error)
+	}
+	if tx.RowsAffected == 0 {
+		return models.MenuItem{}, fmt.Errorf("no match with the given menu item and restaurant id")
+	}
+
+	return item, nil
 }
 
-func (m MenuItemRepoImpl) Update(ctx context.Context, id int64, i models.MenuItem) (models.MenuItem, error) {
-	//TODO implement me
-	panic("implement me")
+func (m MenuItemRepoImpl) Update(ctx context.Context, i models.MenuItem) (models.MenuItem, error) {
+	var updatedItem models.MenuItem
+	tx := m.db.WithContext(ctx).Model(&updatedItem).Where("id = ? ", i.ID).Updates(map[string]any{
+		"name":         i.Name,
+		"price":        i.Price,
+		"is_available": i.IsAvailable,
+	})
+	if tx.Error != nil {
+		return models.MenuItem{}, fmt.Errorf("cannot update menu item, error: %w", tx.Error)
+	}
+
+	if tx.RowsAffected == 0 {
+		return models.MenuItem{}, fmt.Errorf("no matched menu item with id %v and restaurant id %v", i.ID, i.RestaurantId)
+	}
+	tx.Scan(&updatedItem)
+	return updatedItem, nil
 }
 
 func (m MenuItemRepoImpl) List(ctx context.Context, restaurantId int64) ([]models.MenuItem, error) {
@@ -50,7 +71,7 @@ func (m MenuItemRepoImpl) List(ctx context.Context, restaurantId int64) ([]model
 
 func (m MenuItemRepoImpl) Delete(ctx context.Context, id int64, restaurantId int64) error {
 
-	tx := m.db.WithContext(ctx).Model(&models.MenuItem{}).Delete(&models.MenuItem{}, "restaurant_id = ? AND id = ? ", restaurantId, id)
+	tx := m.db.WithContext(ctx).Delete(&models.MenuItem{}, "restaurant_id = ? AND id = ? ", restaurantId, id)
 	if tx.Error != nil {
 		return fmt.Errorf("failed to fetch menu items for restaurant with id %v, err: %w", restaurantId, tx.Error)
 	}
