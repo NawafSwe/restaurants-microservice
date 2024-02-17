@@ -53,6 +53,7 @@ func (r RestaurantOrderSagaImpl) ReceiveNewOrdersHandler(ctx context.Context) {
 	}
 	err = s.Receive(ctx, func(contextOperation context.Context, msg *pubsub.Message) {
 		msgId := msg.Attributes["correlation-id"]
+		// doing this has no effect ...
 		var spanOpts []tracer.StartSpanOption
 		// bit-size 64 because it is unsigned int of 64
 		if spanId, err := strconv.ParseUint(msg.Attributes["spanId"], 10, 64); err == nil {
