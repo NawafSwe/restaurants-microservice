@@ -1,4 +1,4 @@
-FROM golang:1.24.1 as base
+FROM golang:1.24.4 as base
 
 FROM base as dev
 WORKDIR /src/
